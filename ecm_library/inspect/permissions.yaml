@@ -1,0 +1,25 @@
+allowed_actuators:
+  - arm
+  - pan_tilt
+allowed_sensors:
+  - camera
+  - depth_camera
+  - thermal_camera
+risk_level_max: low
+network_required: false
+
+allowed_skills:
+  - inspect.scan_target
+  - inspect.analyze_image
+  - inspect.generate_report
+
+skill_permissions:
+  inspect.scan_target:
+    actuators: [arm, pan_tilt]
+    risk_level: low
+  inspect.analyze_image:
+    actuators: []
+    risk_level: low
+  inspect.generate_report:
+    actuators: []
+    risk_level: low

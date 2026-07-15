@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!--
+  Empty Gazebo world for AEROS robot simulation.
+
+  Physics: realistic defaults (SI units)
+  Lighting: one directional sun + ambient
+  Ground plane: flat grey
+
+  To use a different world, pass `world:=my_world` on the launch
+  command line (dropping the .world extension).
+-->
+<sdf version="1.11">
+  <world name="empty">
+
+    <!-- ==================== Physics ==================== -->
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <!-- ==================== Scene ==================== -->
+    <scene>
+      <ambient>0.8 0.8 0.9 1.0</ambient>
+      <background>0.5 0.5 0.5 1.0</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <!-- ==================== Lights ==================== -->
+    <light type="directional" name="sun">
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>-0.1 -0.1 -0.9</direction>
+      <cast_shadows>true</cast_shadows>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- ==================== Ground plane ==================== -->
+    <actor name="ground_plane_actor">
+      <static>true</static>
+      <link name="ground_link">
+        <pose>0 0 -0.001 0 0 0</pose>
+        <collision name="ground_collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>100</mu>
+                <mu2>100</mu2>
+              </ode>
+            </friction>
+            <contact>
+              <ode>
+                <kp>1e7</kp>
+                <kd>1</kd>
+              </ode>
+            </contact>
+          </surface>
+        </collision>
+        <visual name="ground_visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>200 200</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.6 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+            <pbr>
+              <metalness>0.0</metalness>
+              <roughness>0.9</roughness>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </actor>
+
+    <!-- ==================== ROS2 bridge (optional) ==================== -->
+    <!--
+      Uncomment and adjust if you need a /clock bridge:
+      <plugin filename="libros_gz_bridge.so" name="ros_gz_bridge">
+        <ros_topic>/clock</ros_topic>
+        <gz_topic>/world/empty/clock</gz_topic>
+        <direction>BIDIRECTIONAL</direction>
+      </plugin>
+    -->
+
+  </world>
+</sdf>

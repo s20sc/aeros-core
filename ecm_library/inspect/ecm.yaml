@@ -1,0 +1,18 @@
+name: inspect
+version: "2.0.0"
+description: "Visual inspection with multi-angle image capture, anomaly detection, and report generation."
+author: "AEROS Team"
+skills:
+  - name: inspect.scan_target
+    description: "Capture images from multiple angles around the target"
+    risk_level: low
+    timeout_seconds: 30
+  - name: inspect.analyze_image
+    description: "Run object detection and anomaly detection on captured images"
+    risk_level: low
+    timeout_seconds: 20
+  - name: inspect.generate_report
+    description: "Compile structured inspection report from analysis results"
+    risk_level: low
+    timeout_seconds: 10
+dependencies: []

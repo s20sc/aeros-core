@@ -1,0 +1,70 @@
+## AEROS bridge — multi-stage runtime image (no MuJoCo / no sim extras).
+##
+## The `builder` stage carries the full toolchain (gcc, build-essential, git)
+## and produces a wheel for the local `aeros` package + all the wheels for
+## the [bridge,mcp,providers] extras.
+##
+## The `runtime` stage is python:3.12-slim, installs the wheels offline, and
+## drops the toolchain. The resulting image is ~250 MB on a clean docker
+## host — small enough to push once and pull on demo machines without
+## waiting on a 2 GB pull.
+
+# ---------- build stage: builder ----------
+FROM python:3.12 AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        build-essential \
+        gcc \
+        git \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --upgrade pip \
+ && pip wheel --wheel-dir /wheels ".[bridge,mcp,providers]"
+
+
+# ---------- build stage: runtime ----------
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/aeros \
+    AEROS_BRIDGE_HOST=0.0.0.0 \
+    AEROS_BRIDGE_PORT=8000
+
+# curl is needed for the compose healthcheck. ca-certificates is needed by
+# httpx (MCP client side) and any TLS calls the bridge or its admin paths
+# might make. Nothing else from the build toolchain leaks into runtime.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        curl \
+        ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /aeros
+
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir --no-index --find-links=/wheels \
+        "aeros[bridge,mcp,providers]" \
+ && rm -rf /wheels
+
+# Source-layout dependencies the installed `aeros` wheel does NOT carry:
+# bridge/ is the FastAPI surface (uvicorn loads `bridge.app.main:app`);
+# ecm_library/ and config/ are data trees the runtime reads at
+# startup and on demand.
+COPY bridge ./bridge
+COPY ecm_library ./ecm_library
+COPY config ./config
+
+EXPOSE 8000
+
+CMD ["uvicorn", "bridge.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

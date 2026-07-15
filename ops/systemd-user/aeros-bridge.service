@@ -1,0 +1,47 @@
+[Unit]
+Description=AEROS Bridge (FastAPI governance HTTP service)
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+# REPLACE with your repo path:
+WorkingDirectory=%h/aeros-core
+ExecStart=%h/aeros-core/.venv/bin/uvicorn bridge.app.main:app --host 127.0.0.1 --port 8000 --log-level info
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+TimeoutStartSec=30
+SuccessExitStatus=0 143
+KillMode=control-group
+
+# Same loopback bind story as the gateway: only local clients can reach it.
+Environment=PYTHONUNBUFFERED=1
+Environment=AEROS_BRIDGE_HOST=127.0.0.1
+Environment=AEROS_BRIDGE_PORT=8000
+
+# Sim mode — bridge constructs a sim Robot backend.
+# AEROS_ROBOT_BACKEND chooses morphology: 'franka' (default) or 'go2'.
+Environment=AEROS_ENABLE_SIM=1
+Environment=AEROS_ROBOT_BACKEND=franka
+
+# Rerun viewer mode. `none` keeps bridge startup fast and deterministic.
+# The `web` mode (bridge hosts gRPC + web viewer) stalls on
+# `rr.serve_grpc` for minutes under systemd-managed launches — rerun-sdk's
+# Rust extension holds the GIL through bind+listen, defeating the
+# threading-based timeout wrapper in aeros.sim.rerun_bridge. For visual
+# demos, run the rerun viewer as a standalone process (`make viewer`
+# after `make bridge-up`) and the bridge streams to it over gRPC.
+Environment=AEROS_SIM_VIEWER_MODE=none
+
+# Standard log location used by `make bridge-logs` and the README.
+# bridge.app.main writes /tmp/aeros-bridge.log with a 10 MB rotating file
+# handler and keeps 3 backups. Keep service stdout/stderr in journald so the
+# file cannot grow unbounded through systemd append redirection.
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

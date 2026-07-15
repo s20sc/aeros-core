@@ -1,0 +1,7 @@
+allowed_actuators:
+  - arm
+  - gripper
+allowed_sensors:
+  - camera
+risk_level_max: 1
+network_required: false

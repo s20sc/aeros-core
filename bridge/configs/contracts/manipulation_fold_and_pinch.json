@@ -1,0 +1,50 @@
+{
+  "$schema": "https://aeros.dev/schemas/ecm-contract/v1",
+  "capability": "manipulation.fold_and_pinch",
+  "contract_version": "1.1.0",
+  "description": "Fold a dumpling skin around its filling and pinch the seam shut. Uses force feedback to detect a sealed edge. v1.1.0 declares the fold_force_n + object parameters the ECM consumes so Gate 3 can clamp out-of-bound force requests.",
+  "ecm_name": "DumplingECM",
+  "parameters": {
+    "fold_force_n": {"type": "number", "min": 0.0, "max": 50.0, "required": false},
+    "object": {"type": "string", "required": false}
+  },
+  "postconditions": {
+    "dumpling_sealed": true,
+    "gripper_clear": true,
+    "skin_intact": true
+  },
+  "preconditions": {
+    "filling_on_skin": true,
+    "force_sensor_calibrated": true,
+    "skin_intact": true
+  },
+  "recovery_actions": [
+    "release_skin",
+    "discard_failed_dumpling",
+    "open_gripper"
+  ],
+  "required_actuators": [
+    "arm",
+    "gripper"
+  ],
+  "required_sensors": [
+    "wrist_camera",
+    "force_torque_sensor"
+  ],
+  "risk_profile": {
+    "default_risk_level": "medium",
+    "escalate_if": {
+      "filling_volume_ml_gt": 30.0,
+      "human_nearby": true,
+      "skin_temperature_gt_c": 60.0
+    }
+  },
+  "tags": [
+    "manipulation",
+    "food-prep",
+    "dexterous",
+    "force-controlled",
+    "demo"
+  ],
+  "timeout_seconds": 15
+}

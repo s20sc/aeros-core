@@ -1,0 +1,26 @@
+name: pick_place
+version: "2.0.0"
+description: "Production-grade pick and place with vision, grasp planning, force verification, and drop recovery."
+author: "AEROS Team"
+skills:
+  - name: pick_place.detect_object
+    description: "Vision-based object detection returning pose estimates"
+    risk_level: low
+    timeout_seconds: 10
+  - name: pick_place.plan_grasp
+    description: "Compute approach and grasp poses from detected object position"
+    risk_level: low
+    timeout_seconds: 5
+  - name: pick_place.execute_grasp
+    description: "Execute grasp with force verification"
+    risk_level: medium
+    timeout_seconds: 15
+  - name: pick_place.execute_place
+    description: "Place object at destination with stability check"
+    risk_level: medium
+    timeout_seconds: 15
+  - name: pick_place.recover_drop
+    description: "Recovery procedure if object is dropped mid-transport"
+    risk_level: low
+    timeout_seconds: 20
+dependencies: []

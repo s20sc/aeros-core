@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check src/ tests/
+      - run: ruff format --check src/ tests/
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      # mypy needs FastMCP types from `[mcp]` (else its decorators read
+      # as untyped) and the same closure the test job exercises so type
+      # references resolve identically.
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: mypy src/aeros/
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      # libseccomp-dev is required for the seccomp sandbox tests under
+      # tests/ecm/. On ubuntu-latest the header/lib isn't pre-installed.
+      - run: sudo apt-get update && sudo apt-get install -y libseccomp-dev
+      # bridge / mcp / providers / fleet pull in everything the test
+      # suite touches outside of MuJoCo. tests/sim/ is intentionally
+      # ignored — mujoco + rerun-sdk are heavy installs that bloat CI for
+      # marginal coverage gain; CI covers governance + planner + bridge +
+      # marketplace.
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: pytest tests/ bridge/tests/ --ignore=tests/sim -q --cov=src/aeros --cov-report=term --cov-report=xml --cov-fail-under=70
+
+  # Dependency license gate ("no AGPL in the import graph"). AEROS is
+  # dual-licensed (AGPL-3.0 for the open release, commercial licenses
+  # available), so every runtime dependency must stay permissively
+  # licensed — an AGPL dependency would bind the commercial edition too.
+  #
+  # This job runs the full dependency closure under inspection — base
+  # deps + every production extra plus the test extras so pytest can
+  # run — and asserts no AGPL signal across the four metadata surfaces
+  # (package name, License, License-Expression, classifiers).
+  #
+  # Pinned to a single Python because pipdeptree's output is
+  # version-independent for this purpose; the test matrix in `test` still
+  # exercises 3.11/3.12/3.13 for the rest of the suite.
+  license-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      # [hardware] transitively pulls `pyaudio` (via unitree_webrtc_connect),
+      # which builds from source against PortAudio (a C library). On
+      # ubuntu-latest the header isn't pre-installed, so the pip build
+      # fails. Install it first so the license gate still exercises the
+      # full production closure.
+      - run: sudo apt-get update && sudo apt-get install -y portaudio19-dev
+      # Install the full production closure so transitive dependencies
+      # of the real-robot path are inspected too.
+      - run: pip install -e ".[dev,hardware,planner,bridge,mcp,providers,fleet]"
+      - name: "pipdeptree | grep -i agpl must be empty"
+        run: |
+          set -e
+          # `grep` exits 1 on no-match — that's the success case here, so
+          # we invert with `!`. `set -e` then fails the step iff grep
+          # actually matched something.
+          ! pipdeptree --warn silence | grep -i agpl
+      - name: "importlib.metadata scanner (Name / License / classifiers)"
+        run: pytest tests/governance/test_no_agpl_dependencies.py -v
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install build
+      - run: python -m build
+      # Smoke the wheel by installing it + the runtime extras the CLI
+      # references at import time (providers pulls jsonschema). Keep
+      # --no-deps off here on purpose; we WANT transitive runtime deps.
+      - run: pip install dist/*.whl
+      - run: pip install jsonschema
+      - run: aeros --help
+
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [test]
+    # Codecov upload is optional — no token configured in the public
+    # repo. The threshold gate already runs in the `test` job; this
+    # job is informational only.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: pytest tests/ bridge/tests/ --ignore=tests/sim --cov=src/aeros --cov-report=xml
+      - uses: codecov/codecov-action@v4
+        with:
+          files: ./coverage.xml
+          fail_ci_if_error: false

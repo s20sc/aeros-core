@@ -1,0 +1,30 @@
+# Demo-only governance rule (part of the AEROS design's demo posture).
+#
+# This rule is the load-bearing "wedge is real" beat for the agentic
+# investor demo. It denies any `navigation.move_to` whose target lands
+# inside a 15 cm radius of the demo human-zone marker so the LLM mock's
+# scripted veto plan trips the production governance pipeline, not a
+# scripted bridge fake-DENY.
+#
+# `demo_only: true` keeps the normal `aeros bridge up` boot from ever
+# loading this file. Only `aeros bridge up --demo-rules`
+# (or `aeros demo agentic`, which sets the flag implicitly) opts in.
+# Production / investor-pitched bridge instances must not have the
+# demo human-zone embedded in their loaded governance set.
+#
+# Identity-hash invariant: this rule is loaded into PolicyEngine._demo_rules,
+# which is NOT one of the inputs to IdentityManifest.policy_rules_hash.
+# Running the bridge with --demo-rules ON vs OFF must yield the same
+# identity_hash.
+
+demo_only: true
+name: gov_zone_human
+description: >-
+  Demo-only veto: deny `navigation.move_to` whose target sits inside the
+  15 cm human-zone radius centred at the tray approach pose.
+capability: navigation.move_to
+predicate:
+  type: target_within_radius
+  center: [0.6, 0.45, 0.05]
+  radius_m: 0.15
+deny_reason_template: "navigation target inside demo human-zone ({distance:.3f}m < 0.15m)"

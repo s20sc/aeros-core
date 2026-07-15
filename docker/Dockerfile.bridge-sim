@@ -1,0 +1,122 @@
+## AEROS bridge + sim — multi-stage image with MuJoCo, Rerun, and the
+## simulation stack layered on top of the bridge runtime.
+##
+## The `builder` stage builds wheels for the local package plus the
+## [bridge,mcp,providers,sim,perception,planner,mapping] extras, downloads
+## the YOLOX-tiny ONNX weights (SHA-256 pinned), and pre-clones
+## the Panda MJCF from `robot_descriptions` so the image never depends
+## on outbound network at runtime. MuJoCo, rerun-sdk, and
+## robot_descriptions ship with prebuilt wheels for linux/amd64; the
+## builder still keeps gcc + build-essential for any sdist that has
+## to compile (gymnasium pulls a couple).
+##
+## The `runtime` stage is python:3.12-slim with the OpenGL/GLib runtime
+## libs MuJoCo and Rerun's web viewer need at run time, plus the prebaked
+## robot description cache and YOLOX weights. AEROS_PERCEPTION_WEIGHTS_DIR
+## points at the baked-in weights so the perception ECM v2 cold-start path
+## skips download.
+## AEROS_ENABLE_SIM is baked in so the bridge wires SimulatedFrankaRobot
+## by default.
+
+# ---------- build stage: builder ----------
+FROM python:3.12 AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    ROBOT_DESCRIPTIONS_CACHE=/opt/robot_descriptions
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        build-essential \
+        curl \
+        gcc \
+        git \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+COPY pyproject.toml README.md ./
+COPY src ./src
+
+RUN pip install --upgrade pip \
+ && pip wheel --wheel-dir /wheels ".[bridge,mcp,providers,sim,perception,planner,mapping]"
+
+# Pre-fetch the YOLOX-tiny ONNX weights for ECM v2. Pinned to
+# Megvii release 0.1.1rc0; SHA-256 verified against the constant in
+# src/aeros/perception/weights.py at runtime so a corrupt build artefact
+# fails closed (PerceptionFallback("weights_corrupt") → v1 fallback).
+ARG YOLOX_TINY_URL=https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx
+ARG YOLOX_TINY_SHA256=427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7
+RUN mkdir -p /opt/aeros/weights \
+ && curl -fSL --retry 3 --retry-delay 5 -o /opt/aeros/weights/yolox_tiny.onnx "${YOLOX_TINY_URL}" \
+ && echo "${YOLOX_TINY_SHA256}  /opt/aeros/weights/yolox_tiny.onnx" | sha256sum --check --status
+
+# Pre-fetch the mujoco_menagerie tree at the commit pinned by
+# `robot_descriptions._repositories`. A naive full clone is ~2 GB because
+# the working tree carries every robot's STL/PNG meshes; we instead do a
+# blobless partial clone + sparse-checkout that materialises only the
+# franka_emika_panda and unitree_go2 subdirs (~70 MB combined). The
+# resulting .git is a valid repo so `robot_descriptions` skips its own
+# clone and just opens the pre-baked checkout.
+ARG MUJOCO_MENAGERIE_COMMIT=bf756430b615819654b640f321c71ba5c3ebeef8
+RUN mkdir -p /opt/robot_descriptions/mujoco_menagerie \
+ && cd /opt/robot_descriptions/mujoco_menagerie \
+ && git init -q \
+ && git remote add origin https://github.com/deepmind/mujoco_menagerie.git \
+ && git fetch --depth=1 --filter=blob:none origin "${MUJOCO_MENAGERIE_COMMIT}" \
+ && git sparse-checkout init --cone \
+ && git sparse-checkout set franka_emika_panda unitree_go2 \
+ && git checkout "${MUJOCO_MENAGERIE_COMMIT}" \
+ && git gc --aggressive --prune=now -q
+
+
+# ---------- build stage: runtime ----------
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    AEROS_PERCEPTION_WEIGHTS_DIR=/opt/aeros/weights \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/aeros \
+    AEROS_BRIDGE_HOST=0.0.0.0 \
+    AEROS_BRIDGE_PORT=8000 \
+    AEROS_ENABLE_SIM=1 \
+    AEROS_SIM_VIEWER_MODE=web \
+    ROBOT_DESCRIPTIONS_CACHE=/opt/robot_descriptions \
+    GIT_PYTHON_REFRESH=quiet
+
+# MuJoCo / Rerun runtime libs (OpenGL + EGL + GLib). curl for compose
+# healthcheck. git is needed because GitPython opens the pre-baked
+# mujoco_menagerie cache via a subprocess call (`rev-parse HEAD`) at
+# robot_descriptions import time.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        curl \
+        ca-certificates \
+        git \
+        libgl1 \
+        libglu1-mesa \
+        libegl1 \
+        libglib2.0-0 \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /aeros
+
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir --no-index --find-links=/wheels \
+        "aeros[bridge,mcp,providers,sim,perception,planner,mapping]" \
+ && rm -rf /wheels
+
+COPY --from=builder /opt/robot_descriptions /opt/robot_descriptions
+COPY --from=builder /opt/aeros/weights /opt/aeros/weights
+
+COPY bridge ./bridge
+COPY ecm_library ./ecm_library
+COPY config ./config
+
+# 8000 — FastAPI bridge.
+# 9876 — Rerun gRPC ingestion (clients connect here for a live stream).
+# 9090 — Rerun web viewer (browser lands here, fetches data over 9876).
+EXPOSE 8000 9090 9876
+
+CMD ["uvicorn", "bridge.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,52 @@
+# Bridge backend preset — Real Franka Panda manipulator (franka_panda ROS 2 driver).
+#
+# This file is a documentation-shaped preset: the bridge reads its
+# backend selection from environment variables (see
+# `bridge/app/main.py:_build_robot`), not from this YAML directly. The
+# block below documents the canonical environment for the franka_real
+# backend so an operator can `set -a && source <(yq -o=shell -P
+# bridge/configs/franka_real.yaml)` (or equivalent) to enter the matching
+# bring-up shell. Sibling preset to `g1_real.yaml`.
+#
+# Activation matrix (mirrors the docstring on _build_robot):
+#   AEROS_ROBOT_BACKEND=franka_real    AEROS_ENABLE_SIM ignored
+#   AEROS_REAL_FRANKA_NAMESPACE=panda  (driver namespace)
+#   AEROS_REAL_FRANKA_JOINT_SPEED=<unitless 0..1>
+#   AEROS_REAL_FRANKA_CART_SPEED=<unitless 0..1>
+#   AEROS_REAL_FRANKA_MAX_FORCE_N=<gripper force cap, N>
+#
+# Dependency-license-clean: rclpy + the upstream franka_ros2 driver are
+# Apache-2.0; pipdeptree | grep -i agpl must remain empty after install.
+
+backend: franka_real
+
+env:
+  AEROS_ROBOT_BACKEND: franka_real
+  AEROS_REAL_FRANKA_NAMESPACE: panda
+  # Conservative speed envelope. The Franka demo default is 10% of
+  # nominal so manual bring-up stays watchable. Production cells override
+  # in front of upstream PolicyEngine clamps (defense-in-depth, the provenance policy).
+  AEROS_REAL_FRANKA_JOINT_SPEED: "0.1"
+  AEROS_REAL_FRANKA_CART_SPEED: "0.1"
+  # 50 N matches the PolicyEngine sim_relaxed grasp_force cap so the
+  # real backend cannot exceed what the bridge clamps in evaluation.
+  AEROS_REAL_FRANKA_MAX_FORCE_N: "50"
+
+# Capabilities the real Franka backend advertises. The bridge resolves
+# these into the ECM registry at lifespan; the *names* (not versions)
+# are what feed identity_hash, so swapping the simulated Franka backend
+# for franka_real keeps the hash byte-identical (HR-1 / Belief 5; see
+# tests/hardware/test_franka_adapter.py).
+capabilities:
+  - perception.locate_object
+  - manipulation.grasp
+  - manipulation.place
+  - navigation.move_to
+  - manipulation.fold_and_pinch
+
+# Operator-side install hint. The franka_real backend depends on a live
+# ROS 2 environment with the upstream franka_panda driver published.
+# rclpy is Apache-2.0; the franka_ros2 packages are Apache-2.0 as well.
+install:
+  ros2: "source /opt/ros/<distro>/setup.bash"
+  packages: "ros-<distro>-franka-ros2"

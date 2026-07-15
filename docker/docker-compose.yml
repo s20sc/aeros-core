@@ -1,0 +1,75 @@
+# AEROS bridge — portable deployment.
+#
+#   docker compose --profile bridge     up --build   # FastAPI bridge only, mock robot, ~75 MB image
+#   docker compose --profile bridge-sim up --build   # bridge + MuJoCo sim, ~900 MB image
+#
+# This is the "fresh machine in 5 minutes" path. The systemd-user setup at
+# `make bridge-up` is still the day-to-day workstation story for the solo
+# maintainer; this compose file exists so a customer / collaborator / CI box
+# can stand the bridge up without touching Python, nox, or pip caches.
+#
+# Profiles are exclusive: bridge and bridge-sim both bind :8000, so only
+# one of the two should ever run at the same time on a given host. Profile
+# names mirror the service / image names so `--profile bridge-sim` builds
+# `aeros-bridge-sim`.
+
+services:
+  bridge:
+    profiles: ["bridge"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.bridge
+    image: aeros-bridge:latest
+    container_name: aeros-bridge
+    ports:
+      - "8000:8000"
+    environment:
+      AEROS_BRIDGE_HOST: 0.0.0.0
+      AEROS_BRIDGE_PORT: "8000"
+      # AEROS_ROBOT_BACKEND / AEROS_EVOLUTION_PIPELINE / AEROS_REAL_FRANKA_IP
+      # are intentionally left unset here — the bridge image is mock-only,
+      # so the default backend (None → MockRobot) is the right one.
+    volumes:
+      # Mount the operator's signing keys so signed-ECM workflows
+      # (`aeros ecm sign`, marketplace upload) work inside the
+      # container. Read-only on purpose; the container never writes back.
+      - ${HOME}/.aeros/keys:/root/.aeros/keys:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/api/agent/identity"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  bridge-sim:
+    profiles: ["bridge-sim"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.bridge-sim
+    image: aeros-bridge-sim:latest
+    container_name: aeros-bridge-sim
+    ports:
+      - "8000:8000"
+      - "9090:9090"  # Rerun web viewer (browser lands here)
+      - "9876:9876"  # Rerun gRPC ingestion (clients stream here)
+    environment:
+      AEROS_BRIDGE_HOST: 0.0.0.0
+      AEROS_BRIDGE_PORT: "8000"
+      AEROS_ENABLE_SIM: "1"
+      AEROS_SIM_VIEWER_MODE: web
+      # AEROS_ROBOT_BACKEND defaults to franka in sim mode; set to "go2"
+      # to swap to SimulatedUnitreeGo2Robot (Belief 5 — backend swap
+      # preserves identity_hash).
+    volumes:
+      - ${HOME}/.aeros/keys:/root/.aeros/keys:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/api/agent/identity"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # MuJoCo + Rerun take noticeably longer to bring up than the
+      # bridge-only image; give the sim a generous grace window before
+      # compose marks the container unhealthy.
+      start_period: 45s
+    restart: unless-stopped

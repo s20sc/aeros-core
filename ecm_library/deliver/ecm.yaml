@@ -1,0 +1,20 @@
+name: deliver
+version: "2.0.0"
+description: "End-to-end object delivery: navigate to source, pick up object, transport to destination, drop off."
+author: "AEROS Team"
+skills:
+  - name: deliver.pickup
+    description: "Navigate to source location and pick up the target object"
+    risk_level: medium
+    timeout_seconds: 60
+  - name: deliver.transport
+    description: "Navigate to destination at reduced speed while holding object"
+    risk_level: medium
+    timeout_seconds: 120
+  - name: deliver.dropoff
+    description: "Place object at destination and confirm delivery"
+    risk_level: medium
+    timeout_seconds: 30
+dependencies:
+  - navigate
+  - pick_place

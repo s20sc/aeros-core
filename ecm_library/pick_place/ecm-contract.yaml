@@ -1,0 +1,79 @@
+# ECM Contract — pick_place v2.0.0
+# Six-dimension behavioral contract for pick and place operations.
+
+name: pick_place
+version: "2.0.0"
+
+functional:
+  skills:
+    - pick_place.detect_object
+    - pick_place.plan_grasp
+    - pick_place.execute_grasp
+    - pick_place.execute_place
+    - pick_place.recover_drop
+  inputs:
+    target_object: string
+    object_position: dict
+    approach_pose: dict
+    grasp_pose: dict
+  outputs:
+    status: string
+    grasped: bool
+    stable: bool
+
+behavioral:
+  preconditions:
+    - "robot arm is enabled"
+    - "robot gripper is enabled and open"
+    - "robot camera is active"
+    - "context.target_object is not null"
+  postconditions:
+    - "result.status == success implies result.grasped == true"
+    - "result.status == placed implies result.stable == true"
+    - "gripper is open after placing"
+  invariants:
+    - "robot arm stays within workspace bounds"
+    - "force sensor reading never exceeds max safe force"
+    - "robot safety stop is not active"
+
+resources:
+  cpu: low
+  memory_mb: 512
+  sensors:
+    - camera
+    - force_sensor
+    - depth_camera
+  actuators:
+    - arm
+    - gripper
+  network: false
+
+permissions:
+  allowed_ops:
+    - pick_place.detect_object
+    - pick_place.plan_grasp
+    - pick_place.execute_grasp
+    - pick_place.execute_place
+    - pick_place.recover_drop
+  denied_ops: []
+  risk_level: medium
+  zones: []
+
+recovery:
+  failure_modes:
+    - object_not_found
+    - grasp_failed
+    - object_dropped
+    - arm_collision
+    - timeout
+  recovery_strategies:
+    - retry_detect_object
+    - reopen_gripper_and_retry
+    - invoke_recover_drop
+    - halt_arm_return_home
+  degradation_modes:
+    - slower_arm_motion
+
+compatibility:
+  compatible_range: ">=2.0.0"
+  breaking_changes: []

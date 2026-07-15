@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!--
+  Green cubic block for AEROS kitchen tabletop tasks.
+
+  Physical properties:
+    mass : 0.05 kg
+    side : 0.05 m
+
+  Inertia (solid cube, a = 0.05):
+    Ixx = Iyy = Izz = m * a² / 6 = 0.05 * 0.0025 / 6 = 0.0000208 kg·m²
+
+  Pose: spawn with centre at desired (x, y, z) where z = tabletop_z + side/2 = 0.75 + 0.025 = 0.775.
+-->
+<sdf version="1.11">
+  <model name="block">
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="block_link">
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.0000208</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0000208</iyy><iyz>0</iyz>
+          <izz>0.0000208</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="block_col">
+        <geometry>
+          <box><size>0.05 0.05 0.05</size></box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.7</mu>
+              <mu2>0.7</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e5</kp>
+              <kd>1.0</kd>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+
+      <visual name="block_vis">
+        <geometry>
+          <box><size>0.05 0.05 0.05</size></box>
+        </geometry>
+        <material>
+          <!-- Bright green -->
+          <ambient>0.1 0.7 0.1 1</ambient>
+          <diffuse>0.15 0.80 0.15 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+  </model>
+</sdf>

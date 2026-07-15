@@ -1,0 +1,50 @@
+# Bridge backend preset — Real Unitree G1 humanoid (Unitree SDK 2 RPC).
+#
+# This file is a documentation-shaped preset: the bridge reads its
+# backend selection from environment variables (see
+# `bridge/app/main.py:_build_robot`), not from this YAML directly. The
+# block below documents the canonical environment for the g1_real
+# backend so an operator can `set -a && source <(yq -o=shell -P
+# bridge/configs/g1_real.yaml)` (or equivalent) to enter the matching
+# bring-up shell.
+#
+# Activation matrix (mirrors the docstring on _build_robot):
+#   AEROS_ROBOT_BACKEND=g1_real  AEROS_ENABLE_SIM ignored
+#   AEROS_REAL_G1_IP=<robot ip>  AEROS_REAL_G1_MODE=ai|sport
+#   AEROS_REAL_G1_MAX_LINEAR=<m/s>  AEROS_REAL_G1_MAX_ANGULAR=<rad/s>
+#
+# Dependency-license-clean: the WebRTC package is MIT and the dimos mapping
+# reference is Apache-2.0; pipdeptree | grep -i agpl must remain empty
+# after install.
+
+backend: g1_real
+
+env:
+  AEROS_ROBOT_BACKEND: g1_real
+  AEROS_REAL_G1_IP: 192.168.123.161
+  AEROS_REAL_G1_MODE: ai
+  # Conservative safety envelope. The G1 spec tops out at ~1.5 m/s
+  # forward and ~1.0 rad/s yaw in sport mode; we floor those by
+  # default. Deployments tune per-customer in front of upstream
+  # PolicyEngine clamps (defense-in-depth, the provenance policy).
+  AEROS_REAL_G1_MAX_LINEAR: "0.6"
+  AEROS_REAL_G1_MAX_ANGULAR: "0.6"
+
+# Capabilities the real G1 backend advertises. The bridge resolves
+# these into the ECM registry at lifespan; the *names* (not versions)
+# are what feed identity_hash, so swapping g1_sim ↔ g1_real keeps the
+# hash byte-identical (HR-1 / Belief 5; see
+# tests/hardware/test_g1_adapter.py).
+capabilities:
+  - perception.locate_object
+  - manipulation.grasp
+  - manipulation.place
+  - navigation.move_to
+  - manipulation.fold_and_pinch
+
+# Operator-side install hint. The hardware extras pull
+# `unitree_webrtc_connect` (MIT). It speaks the Unitree SDK 2 RPC surface
+# exposed over WebRTC and is AGPL-clean. On Linux, PyAudio's transitive
+# build may require the system PortAudio headers (`portaudio19-dev`).
+install:
+  pip: "aeros[hardware]"

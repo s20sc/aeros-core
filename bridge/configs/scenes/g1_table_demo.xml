@@ -1,0 +1,102 @@
+<mujoco model="g1_table_demo">
+  <!-- Stage-2 bimanual-demo scene: a Unitree G1 humanoid (two 7-DoF arms with
+       three-finger dexterous hands) standing at a worktable laid with a bottle,
+       cup, plate and bowl. Built as a standalone scene so the demo render
+       harness has a clean, visually legible tabletop to film the two arms
+       working in concert (one-hand-bottle, one-hand-cup pour posture).
+
+       @@G1_XML@@ is replaced at load time with g1_with_hands.xml from the
+       robot_descriptions menagerie cache (Unitree Robotics, BSD-3-Clause). The
+       substitution + the pelvis freejoint removal that pins the base live in
+       src/aeros/sim/g1_scene.py (load_g1_demo_scene), mirroring the Franka
+       demo scene's loader so MuJoCo's relative meshdir="assets" resolves
+       against the cache layout.
+
+       The four tabletop objects are mocap bodies (mocap="true"), like the
+       Franka workshop cup: they carry no joint, so the robot's standing
+       keyframe stays valid, and contype/conaffinity=0 keeps them out of the
+       physics integrator so they sit exactly where placed. Shapes follow the
+       "recognisable shape + colour" rule: bottle = tall thin cylinder, cup =
+       short cylinder, plate = flat disc, bowl = flattened ellipsoid. -->
+  <include file="@@G1_XML@@"/>
+
+  <statistic center="0.3 0 0.85" extent="1.7"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="150" elevation="-18"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.32 0.5 0.72" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="table_wood" rgba="0.55 0.35 0.20 1" specular="0.2" shininess="0.1"/>
+    <material name="bottle_glass" rgba="0.15 0.55 0.35 0.95" specular="0.6" shininess="0.5"/>
+    <material name="cup_red" rgba="0.85 0.15 0.15 1" specular="0.3" shininess="0.2"/>
+    <material name="plate_white" rgba="0.92 0.92 0.95 1" specular="0.4" shininess="0.3"/>
+    <material name="bowl_blue" rgba="0.2 0.4 0.8 1" specular="0.4" shininess="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <light pos="0.6 0.8 2.0" dir="-0.3 -0.4 -1" diffuse="0.4 0.4 0.4"/>
+
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- Counter in front of the standing G1, raised to chest height so the two
+         7-DoF arms (shoulders ~z=0.8) actually reach the objects on it (the
+         arms can extend forward at chest level but cannot fold down to a knee-
+         high table). Body at z=0.90, top geom half-height 0.02 → top surface at
+         z=0.92; the four objects below rest on that surface within arm reach. -->
+    <body name="worktable" pos="0.42 0 0.90">
+      <geom name="table_top" type="box" size="0.30 0.50 0.02" material="table_wood"/>
+      <geom name="leg_fr" type="cylinder" size="0.025 0.44" pos="0.25 0.44 -0.44" material="table_wood"/>
+      <geom name="leg_fl" type="cylinder" size="0.025 0.44" pos="0.25 -0.44 -0.44" material="table_wood"/>
+      <geom name="leg_br" type="cylinder" size="0.025 0.44" pos="-0.25 0.44 -0.44" material="table_wood"/>
+      <geom name="leg_bl" type="cylinder" size="0.025 0.44" pos="-0.25 -0.44 -0.44" material="table_wood"/>
+    </body>
+
+    <!-- Objects are mocap bodies (no joint → the standing keyframe stays valid,
+         contype/conaffinity=0 → out of the integrator so they sit where placed
+         and the renderer can carry them with the gripper). Positions sit in the
+         arms' reachable forward envelope (x~0.37, z~0.95): bottle + cup on the
+         left/centre for the bimanual pour, plate + bowl on the right. -->
+
+    <!-- Bottle: tall thin cylinder (r=3.2cm, half-height 10cm). Left-hand side.
+         Resting z = table top 0.92 + half-height 0.10 = 1.02. -->
+    <body name="bottle" mocap="true" pos="0.37 0.16 1.02">
+      <geom name="bottle_body" type="cylinder" size="0.032 0.10" material="bottle_glass"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cup: short cylinder (r=3.5cm, half-height 4cm). Centre, held by the
+         right hand during the pour. Resting z = 0.92 + 0.04 = 0.96. -->
+    <body name="cup" mocap="true" pos="0.37 -0.05 0.96">
+      <geom name="cup_body" type="cylinder" size="0.035 0.04" material="cup_red"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Plate: flat disc (r=9cm, half-height 0.6cm). Right-hand side.
+         Resting z = 0.92 + 0.006 = 0.926. -->
+    <body name="plate" mocap="true" pos="0.38 -0.14 0.926">
+      <geom name="plate_body" type="cylinder" size="0.09 0.006" material="plate_white"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Bowl: flattened ellipsoid (semi-axes 6cm x 6cm x 3.5cm). Right-hand
+         side. Resting z = 0.92 + 0.035 = 0.955. -->
+    <body name="bowl" mocap="true" pos="0.40 -0.24 0.955">
+      <geom name="bowl_body" type="ellipsoid" size="0.06 0.06 0.035" material="bowl_blue"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cinematic demo camera: front-left, elevated, close on the counter so the
+         two arms + objects read clearly. A 48 vertical FOV frames the standing
+         humanoid's upper body + chest-high counter at 640x480. -->
+    <camera name="demo_cam" pos="1.0 -0.85 1.2" mode="targetbody" target="worktable" fovy="48"/>
+  </worldbody>
+</mujoco>

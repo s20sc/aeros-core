@@ -1,0 +1,20 @@
+# Bridge-side ECM signature quorum policy.
+#
+# The runtime install gate (`aeros ecm install` and the bridge's
+# install-time check) requires at least `k` cryptographically-valid
+# signatures from `n` distinct trusted signers before accepting a
+# package. The legacy single-signer posture is k=1, n=1 — backward
+# compatible with v1 .sig envelopes already on disk.
+#
+# Raise `k` to require multi-party authorisation for new installs
+# (e.g. a 2-of-3 publisher consortium). Operators may override this
+# file per environment; the AEROS_REQUIRE_SIGNED_ECM=1 environment
+# flag (strict mode) does not change the policy, only whether
+# untrusted/unsigned packages are rejected.
+#
+# Loader: src/aeros/marketplace/signing.py :: load_bridge_quorum_policy
+
+schema_version: v2
+quorum:
+  k: 1
+  n: 1

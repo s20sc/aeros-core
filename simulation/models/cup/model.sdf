@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<!--
+  Red cylindrical cup for AEROS kitchen tabletop tasks.
+
+  Physical properties:
+    mass    : 0.1 kg
+    radius  : 0.04 m
+    height  : 0.10 m
+
+  Inertia (solid cylinder):
+    Ixx = Iyy = m/12 * (3r² + h²) = 0.1/12 * (3*0.0016 + 0.01) = 0.000108 kg·m²
+    Izz = m/2  * r²               = 0.1/2  * 0.0016            = 0.000080 kg·m²
+
+  Pose: spawn with centre at desired (x, y, z) where z = tabletop_z + height/2.
+-->
+<sdf version="1.11">
+  <model name="cup">
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="cup_link">
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.000108</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.000108</iyy><iyz>0</iyz>
+          <izz>0.000080</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="cup_col">
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.10</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.6</mu>
+              <mu2>0.6</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e5</kp>
+              <kd>1.0</kd>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+
+      <visual name="cup_vis">
+        <geometry>
+          <cylinder>
+            <radius>0.04</radius>
+            <length>0.10</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <!-- Bright red -->
+          <ambient>0.8 0.1 0.1 1</ambient>
+          <diffuse>0.9 0.15 0.15 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+  </model>
+</sdf>

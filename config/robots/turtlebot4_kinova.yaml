@@ -1,0 +1,31 @@
+# TurtleBot 4 mobile base + Kinova Gen3 arm
+# TurtleBot 4: iRobot Create3 base with RPLIDAR and OAK-D depth camera
+# Kinova Gen3: 7-DOF collaborative arm with 4 kg payload
+
+robot_type: turtlebot4_kinova
+max_speed_fraction: 0.25
+nav2_timeout: 120.0
+grasp_timeout: 45.0
+joint_velocity_limit: 0.4   # rad/s — Kinova recommends lower for precision tasks
+gripper_force_limit: 20.0   # N — Kinova 2F-85 gripper max force
+enable_estop: true
+
+ros2:
+  nav2_action: /navigate_to_pose
+  cmd_vel_topic: /cmd_vel
+  odom_topic: /odom
+  joint_states_topic: /joint_states
+  camera_topic: /oakd/rgb/preview/image_raw
+  depth_topic: /oakd/stereo/image_raw
+  lidar_topic: /scan
+  estop_topic: /emergency_stop
+  # Kinova-specific topics
+  arm_action: /gen3/cartesian_trajectory_controller/follow_cartesian_trajectory
+  gripper_action: /gen3/robotiq_2f_85_gripper_controller/gripper_cmd
+
+waypoints:
+  home: [0.0, 0.0, 0.0]
+  charging_station: [4.0, 0.0, 0.0]
+  table_a: [2.0, 1.5, 1.57]
+  table_b: [2.0, -1.5, -1.57]
+  storage: [5.0, 2.0, 3.14]

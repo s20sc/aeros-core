@@ -1,0 +1,253 @@
+[project]
+name = "aeros"
+version = "0.15.0"
+description = "Governance runtime between LLM planners and embodied robots — admission, policy, contract, runtime safety, audit."
+readme = "README.md"
+license = {text = "AGPL-3.0-or-later"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Xue Qin", email = "qinxue@me.com"},
+]
+keywords = [
+    "robotics",
+    "llm",
+    "governance",
+    "embodied-ai",
+    "agents",
+    "mcp",
+    "audit",
+    "ros2",
+    "mujoco",
+    "franka",
+    "unitree",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Distributed Computing",
+]
+dependencies = [
+    "pyyaml>=6.0",
+    "aiosqlite>=0.19",
+    "packaging>=23.0",
+    # httpx — used by the MCP server, marketplace CLI, and provider
+    # adapters; multiple top-level modules import it unconditionally.
+    "httpx>=0.27",
+    # cryptography — Ed25519 signing for ECM packages. Core IP, not an
+    # optional add-on.
+    "cryptography>=42.0",
+    # fastapi — the registry server module imports it at top level.
+    # Bridge backend (web service) is the heaviest fastapi consumer but
+    # marketplace also needs it now.
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[project.urls]
+Homepage = "https://aerosbot.com"
+Documentation = "https://s20sc.github.io/aeros-project"
+Source = "https://github.com/s20sc/aeros-core"
+Repository = "https://github.com/s20sc/aeros-core"
+Issues = "https://github.com/s20sc/aeros-core/issues"
+Changelog = "https://github.com/s20sc/aeros-core/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "ruff==0.15.17",  # pinned so `ruff format --check` is deterministic across local + CI; ruff's formatter output can shift between releases, so an exact pin keeps the lint gate reproducible
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+    "pre-commit>=3.7",
+    "nox>=2024.3",
+    "mkdocs>=1.5",
+    "mkdocs-material>=9.0",
+    # Used by the dependency license gate (`make license-check`, also
+    # run in CI). The pytest scan in tests/governance/ relies
+    # only on importlib.metadata, but the Makefile target also greps
+    # the canonical pipdeptree tree.
+    "pipdeptree>=2.0",
+]
+providers = [
+    "jsonschema>=4.0",
+]
+ros = [
+    "rclpy",
+]
+sim = [
+    "gymnasium",
+    "mujoco>=3.1",
+    "rerun-sdk>=0.20",
+    "robot_descriptions>=1.10",
+    # onnxruntime (MIT) runs the vendored Unitree G1 locomotion policy
+    # (bridge/configs/g1_policy.onnx; see NOTICE for attribution).
+    "onnxruntime>=1.17",
+]
+fleet = [
+    "grpcio>=1.64",
+    "grpcio-tools>=1.64",
+    "protobuf>=5.0",
+    "zeroconf>=0.134",
+]
+bridge = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+    # aeros.vla.client (the sidecar HTTP client the stub VLA path uses)
+    # imports requests at module load; the bridge wires the VLA ECMs, so
+    # a bridge-only install must be able to import it.
+    "requests>=2.31",
+]
+hardware = [
+    "unitree_webrtc_connect==2.0.5",
+]
+mcp = [
+    "mcp>=1.0",
+    "httpx>=0.27",
+]
+# Real RGB-D 3D detection for perception.locate_object ECM v2.
+# ONNX Runtime (MIT) + opencv-python-headless (Apache-2.0). YOLOX-tiny
+# weights (Megvii, Apache-2.0) are downloaded lazily on first use; see
+# src/aeros/perception/weights.py and NOTICE for license attribution.
+# The dependency license gate keeps this extra permissively licensed —
+# no `ultralytics` or any GPL/AGPL detector library.
+perception = [
+    "onnxruntime>=1.17",
+    "opencv-python-headless>=4.9",
+]
+# Costmap + A* path planner for navigation.move_to ECM v2.
+# The algorithm itself is re-authored (NOTICE attributes the dimos
+# Apache-2.0 design influence). Numpy is the only hot-path dependency;
+# already pulled transitively by [sim] but pinned here so a bare-bones
+# planner-only deploy doesn't have to install the full sim stack.
+# MuJoCo geom introspection (the primary obstacle source) reuses the
+# [sim] extra.
+mapping = [
+    "numpy>=1.26",
+]
+# RRT-Connect motion planner for manipulation.place ECM v2.
+# The algorithm itself is re-authored (NOTICE attributes the dimos
+# Apache-2.0 design influence). Numerics need scipy for the cubic
+# spline trajectory smoothing; numpy is already pulled by [sim];
+# mujoco collision queries reuse the [sim] handle so this extra is
+# intentionally minimal. The dependency license gate (`make
+# license-check`) keeps every runtime dependency permissively
+# licensed so the dual-licensing model stays intact; pipdeptree is
+# checked in CI.
+planner = [
+    "scipy>=1.11",
+]
+
+# Real SmolVLA inference for the manipulation.vla_pick ECM sidecar
+# (`python -m aeros.vla.sidecar --backend smolvla`). LeRobot + SmolVLA are
+# Apache-2.0; weights download lazily on first sidecar start. The stub
+# backend needs none of this — it ships with [bridge]. The dependency
+# license gate applies here as everywhere: no GPL/AGPL policy or
+# robot-learning dependency.
+vla = [
+    "lerobot>=0.1",
+    "pillow>=10",
+    # aeros.vla.client talks to the sidecar over HTTP; also declared
+    # in [bridge] (the stub path), pinned here for a vla-only install.
+    "requests>=2.31",
+]
+
+[project.scripts]
+aeros = "aeros.cli.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aeros"]
+
+[tool.hatch.build.targets.sdist]
+# Ship the PyPI-facing prose (README is the PyPI long_description, LICENSE
+# and NOTICE are the license trail, CHANGELOG explains "what landed
+# when", QUICKSTART is what `aeros init` will tell a new operator to read)
+# alongside the source. Default hatchling include rules already pull these
+# in via the project root + readme key, but we list them explicitly so a
+# future move to a docs/ wildcard or a build-backend swap doesn't silently
+# drop the license trail from the sdist.
+include = [
+    "/src/aeros",
+    "/README.md",
+    "/LICENSE",
+    "/NOTICE",
+    "/CHANGELOG.md",
+    "/docs/QUICKSTART.md",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+# E501  — line length already covered by `line-length = 100`; ruff still
+#         flags string literals that span lines.
+# N802  — test function names occasionally encode the exception class
+#         under test (test_..._RaisesHardwareConnectionError); a lowercase-
+#         only rule is too strict for that idiom.
+# N806  — same idiom as N802 for local variables in tests.
+# N818  — *Fallback / *Rejection exception class names are public API
+#         referenced by RFCs and the ECM-versioning policy.
+# UP042 — class X(str, Enum) → StrEnum conversion is a semantic change;
+#         pin existing usage until a separate audit.
+ignore = ["E501", "N802", "N806", "N818", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use `pytest.raises(Exception)` to assert frozen-dataclass writes
+# fail; the specific FrozenInstanceError varies across versions and the
+# test only cares that *something* raised. Same applies to a couple of
+# unused-import patterns kept for re-export visibility in __init__.py.
+"tests/**" = ["B017", "F401"]
+"**/__init__.py" = ["F401"]
+# FastAPI uses File() / Form() / Depends() as default args by design.
+# B008 ("function call in argument defaults") flags the standard
+# pattern; suppress it for the registry server module specifically.
+"src/aeros/marketplace/registry_server.py" = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aeros"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+files = ["src/aeros"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests", "bridge/tests"]
+pythonpath = ["."]
+markers = [
+    "integration: end-to-end integration tests (full stack, no ROS 2)",
+    "unit: unit tests",
+    "real_hardware: tests that require a live ROS 2 environment and physical robot",
+    "endurance: long-running stability tests (excluded from default CI run)",
+    "slow: tests that take > 30 seconds even in mock mode",
+    "seccomp: tests that require libseccomp on Linux",
+]
+
+[tool.coverage.run]
+source = ["src/aeros"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 60

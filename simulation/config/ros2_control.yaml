@@ -1,0 +1,48 @@
+# ros2_control configuration for AEROS Gazebo robot.
+#
+# Loaded by the gz_ros2_control plugin inside the xacro model.
+# Drives the diff-drive controller (joints → /cmd_vel ← odom feedback).
+#
+# Joint names must match those in robot.xacro:
+#   left_wheel_joint, right_wheel_joint
+
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # Hz
+
+    # Differential drive + odometry controller
+    diff_drive_base_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    # Joint state broadcaster — publishes /joint_states
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+diff_drive_base_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    wheel_separation: 0.25        # metres  (= base_y in xacro)
+    wheel_radius: 0.05            # metres
+
+    wheel_separation_multiplier: 1.0
+    wheel_radius_multiplier: 1.0
+
+    # Topics
+    cmd_vel_topic: /cmd_vel
+    odom_topic: /odom
+
+    publish_rate: 50
+    odom_frame: odom
+    base_frame_id: base_footprint
+
+    enable_odom_tf: true
+    publish_odom: true
+    publish_wheel_trajectory: false
+
+    # Velocity limits
+    linear:
+      x: { has_velocity_limits: true, velocity_limit: 1.0 }
+    angular:
+      z: { has_velocity_limits: true, velocity_limit: 3.14 }

@@ -1,0 +1,10 @@
+name: dumpling
+version: "1.0.0"
+description: "Make dumplings by rolling wrappers, filling, and sealing them."
+author: "AEROS Team"
+skills:
+  - name: make_dumplings
+    description: "Roll wrapper, add filling, and seal into a dumpling."
+    risk_level: 1
+    timeout_seconds: 30.0
+dependencies: []

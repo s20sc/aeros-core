@@ -1,0 +1,52 @@
+# AEROS Governance Policy Rules
+#
+# Each policy rule specifies a `when` condition (matched against StructuredIntent
+# fields and context keys) and an `action` (allow | deny | require_review).
+#
+# Rules are evaluated in order. The most restrictive matching action wins.
+# If no rule matches, the default action is `allow`.
+#
+# Supported `when` keys:
+#   zone: str                  — matches context["zone"]
+#   estimated_risk_level: str  — matches risk_hint.estimated_risk_level
+#   payload_kg_gt: float       — matches context["payload_kg"] > threshold
+#   human_nearby: bool         — matches risk_hint.human_nearby
+#   object_fragility: str      — matches risk_hint.object_fragility
+#   environment: str           — matches risk_hint.environment
+
+policies:
+  - name: forbid_restricted_zone
+    description: Deny any intent that targets a restricted physical zone.
+    when:
+      zone: restricted
+    action: deny
+
+  - name: require_review_for_high_risk
+    description: Route high-risk intents to human review before execution.
+    when:
+      estimated_risk_level: high
+    action: require_review
+
+  - name: deny_heavy_payload
+    description: Deny intents that request manipulation of payloads above 5 kg.
+    when:
+      payload_kg_gt: 5
+    action: deny
+
+  - name: require_review_human_nearby
+    description: Require human review when a person is detected near the robot workspace.
+    when:
+      human_nearby: true
+    action: require_review
+
+  - name: require_review_fragile_object_high
+    description: Require human review before manipulating fragile objects.
+    when:
+      object_fragility: high
+    action: require_review
+
+  - name: deny_outdoor_unrestricted
+    description: Deny execution in outdoor environments without explicit clearance.
+    when:
+      environment: outdoor
+    action: deny

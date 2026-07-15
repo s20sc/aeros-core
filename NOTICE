@@ -1,0 +1,111 @@
+AEROS is an open-source research reference implementation.
+
+Copyright (c) 2026 Xue Qin
+
+AEROS is dual-licensed:
+
+  * The repository as a whole is licensed under the GNU Affero General
+    Public License, version 3 or later (AGPL-3.0-or-later). See the
+    LICENSE file at the repository root.
+  * The integration surfaces that third parties must import or
+    implement against — `src/aeros/interfaces.py`, `src/aeros/providers/`,
+    `src/aeros/mcp/`, `bridge/schemas/`, `ecm_library/`, and
+    `openclaw-plugin/` — are licensed under the Apache License 2.0.
+    Each of those directories carries its own LICENSE file (or SPDX
+    header for single files).
+  * Commercial licenses are available for deployments that cannot
+    adopt the AGPL. Contact the copyright holder.
+
+The AEROS name, logo, and related branding assets are not licensed
+under either license. See TRADEMARK.md for branding and trademark
+guidance.
+
+----------------------------------------------------------------------
+
+Third-party attribution
+
+This product includes patterns adapted from third-party Apache-2.0
+software. None of these projects are vendored into the AEROS source
+tree; the entries below document the design influence and (where the
+optional extra pulls them in at install time) the runtime dependency.
+
+* dimos (https://github.com/dimensionalOS/dimos)
+  License: Apache-2.0
+  Copyright (c) 2025-2026 Dimensional Inc.
+  AEROS files inspired (re-authored, not copied verbatim):
+    - src/aeros/perception/lift.py — the 25th-percentile depth
+      heuristic for 2D-bbox-to-3D unprojection borrows the design
+      from `dimos/perception/object_tracker_3d.py:_get_depth_from_bbox`.
+      AEROS implementation is fresh; no source code is taken verbatim.
+    - src/aeros/navigation/astar.py — the 8-connected grid A* with
+      octile heuristic, heap-backed open set, parent-pointer
+      reconstruction, and random-shortcut path simplification borrows
+      the algorithmic design from
+      `dimos/navigation/replanning_a_star/min_cost_astar.py`. The A*
+      algorithm itself is a textbook routine (Hart, Nilsson & Raphael
+      1968) and the octile heuristic is also standard; AEROS
+      implementation is fresh, adds diagonal corner-cutting
+      prevention, uses cost-aware tie-breaking on the heap priority,
+      and reuses our own world↔grid affine via the `Costmap`
+      dataclass instead of dimos's ROS-message-derived types. No
+      source code is taken verbatim.
+    - src/aeros/navigation/costmap.py — the dense int8 occupancy
+      grid layout (free / lethal / inflation thresholds, world↔grid
+      affine, AABB rasterisation) borrows the data-layout design
+      from `dimos/mapping/costmapper.py` and
+      `dimos/mapping/pointclouds/occupancy.py`. AEROS implementation
+      is fresh, takes static-MJCF geom enumeration as the primary
+      obstacle source instead of point-cloud height-binning, and is
+      built atop numpy directly. No source code is taken verbatim.
+    - src/aeros/manipulation/planner.py — the bidirectional
+      RRT-Connect structure (extend / connect / extract / simplify
+      with random shortcutting) borrows the algorithmic design from
+      `dimos/manipulation/planning/planners/rrt_planner.py`. The
+      RRT-Connect algorithm itself is a 30-year-old textbook routine
+      (Kuffner & LaValle 2000); AEROS implementation is fresh and
+      uses an injected collision-checker rather than dimos's
+      WorldSpec abstraction. No source code is taken verbatim.
+  Pre-trained weights vendored in this tree:
+    - bridge/configs/g1_policy.onnx (883 KB, SHA-256
+      db2eb258494c1297c43d2b9ffa94cdbde97654c2a44cbab0b40fd4b990752a5b)
+      is the Unitree G1 locomotion policy distributed by dimos under
+      Apache-2.0. Source: dimos commit a035fb3, file
+      `data/.lfs/mujoco_sim.tar.gz` → `mujoco_sim/unitree_g1_policy.onnx`.
+      The file is bundled in-tree (rather than fetched at runtime)
+      because the size is small enough that a lazy-fetch would only
+      add operational complexity without saving on wheel size. The G1
+      sim backend at `src/aeros/sim/g1_robot.py` loads this file via
+      `onnxruntime` and feeds the 103-dim observation vector defined
+      in dimos's `simulation/mujoco/policy.py`. The controller
+      wrapper at `src/aeros/sim/onnx_locomotion.py` is a port of
+      dimos's `OnnxController` / `G1OnnxController` (Apache-2.0
+      header preserved).
+
+* YOLOX (https://github.com/Megvii-BaseDetection/YOLOX)
+  License: Apache-2.0
+  Copyright (c) 2021-2022 Megvii, Inc. and its affiliates.
+  AEROS uses the YOLOX-tiny ONNX weights (release 0.1.1rc0,
+  yolox_tiny.onnx) at runtime when the optional `[perception]` extra
+  is installed and ECM v2 is active. The weights are downloaded
+  lazily from the upstream GitHub release (see
+  src/aeros/perception/weights.py for the SHA-256 pin and URL); they
+  are not redistributed inside the AEROS git tree or in
+  `pip install aeros` wheels. The YOLOX postprocess (anchor-free
+  grid decoding at strides 8/16/32 + per-class IoU NMS) in
+  src/aeros/perception/detector.py is re-authored against the
+  documented model I/O contract; no upstream source code is copied.
+
+* LeRobot / SmolVLA (https://github.com/huggingface/lerobot)
+  License: Apache-2.0
+  Copyright (c) 2024 The HuggingFace Inc. team.
+  AEROS uses the SmolVLA policy + pretrained weights at runtime only
+  when the optional `[vla]` extra is installed and the VLA inference
+  sidecar is started with `--backend smolvla`
+  (`python -m aeros.vla.sidecar`). The weights download lazily from the
+  HuggingFace Hub on first sidecar start; they are not redistributed in
+  the AEROS git tree or in `pip install aeros` wheels. The sidecar's
+  backend adapter (src/aeros/vla/backends.py) calls the documented
+  `SmolVLAPolicy.from_pretrained` / `select_action` API; no upstream
+  source code is copied. The default `stub` backend pulls none of this.
+
+----------------------------------------------------------------------

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://aeros.dev/schemas/ecm-contract/v1",
+  "contract_version": "1.0.0",
+  "capability": "manipulation.vla_place_plate",
+  "ecm_name": "VLAPlacePlateECM",
+  "description": "Governed Vision-Language-Action plate placement as a bounded skill. Inference runs in an out-of-process sidecar (stub or SmolVLA, swappable by config); the policy's raw action stream is clamped every control step by RuntimeSafety to the physical envelope (max_force_n x env_policy.max_force_mult, velocity, workspace) before reaching the motors.",
+  "parameters": {
+    "object": {"type": "string", "required": false},
+    "max_steps": {"type": "number", "min": 1, "max": 256, "required": false}
+  },
+  "preconditions": {
+    "arm_enabled": true,
+    "sidecar_reachable": true
+  },
+  "postconditions": {
+    "actions_clamped_to_envelope": true,
+    "inference_out_of_process": true
+  },
+  "required_sensors": ["camera", "joint_state", "force_sensor"],
+  "required_actuators": ["arm", "gripper"],
+  "risk_profile": {
+    "default_risk_level": "medium",
+    "escalate_if": {
+      "human_nearby": true
+    }
+  },
+  "timeout_seconds": 60,
+  "recovery_actions": ["abort_return_home", "retry_inference", "halt_arm"],
+  "tags": ["manipulation", "vla", "sidecar", "governed"]
+}

@@ -1,0 +1,18 @@
+name: navigate
+version: "2.0.0"
+description: "Autonomous navigation with waypoint support and stuck recovery"
+author: "AEROS Team"
+skills:
+  - name: navigate.navigate_to
+    description: "Navigate to waypoint or coordinates"
+    risk_level: low
+    timeout_seconds: 120
+  - name: navigate.check_path
+    description: "Check if path to target is clear"
+    risk_level: low
+    timeout_seconds: 10
+  - name: navigate.recover_stuck
+    description: "Recovery when robot is stuck"
+    risk_level: low
+    timeout_seconds: 30
+dependencies: []

@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Surface PYPI_TOKEN at the job level so the Upload step can
+      # consult it via `env.PYPI_TOKEN` in its `if:` condition. The
+      # `secrets.X != ''` form fails at workflow-parse time on some
+      # runner versions; the env-var indirection sidesteps that.
+      PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install build twine
+      - run: python -m build
+
+      # GitHub Release first — it must always succeed on a tag push,
+      # even if the PyPI upload below fails. PyPI rejects re-publishing
+      # the same version (any retag-after-history-rewrite hits this),
+      # so the release step has to land independently of PyPI's state.
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          fail_on_unmatched_files: false
+
+      # PyPI upload is optional + best-effort. Only runs when the
+      # PYPI_TOKEN secret is configured. `--skip-existing` makes
+      # re-tag-on-same-version a no-op instead of a 403; outright
+      # failures are surfaced via `continue-on-error: true` so the
+      # workflow still exits 0 and the release stays clean.
+      - name: Upload to PyPI
+        if: env.PYPI_TOKEN != ''
+        continue-on-error: true
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ env.PYPI_TOKEN }}
+        run: twine upload --skip-existing dist/*

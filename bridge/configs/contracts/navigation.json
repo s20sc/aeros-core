@@ -1,0 +1,32 @@
+{
+  "$schema": "https://aeros.dev/schemas/ecm-contract/v1",
+  "contract_version": "1.2.0",
+  "capability": "navigation.move_to",
+  "ecm_name": "NavigationECM",
+  "description": "Navigate the robot autonomously to a target position. v1.2.0 declares the x/y/z workspace parameters the ECM consumes so Gate 3 can clamp out-of-workspace requests; v1.1.0 added the  costmap + A* obstacle-aware path-planner response superset (path_length, path_distance_m, obstacles_considered, planning_time_ms, replans, planner.{name,version}, fallback fields). v1.0.0 (straight-line translate) stays as the governed fallback.",
+  "parameters": {
+    "x": {"type": "number", "min": -2.0, "max": 2.0, "required": false},
+    "y": {"type": "number", "min": -2.0, "max": 2.0, "required": false},
+    "z": {"type": "number", "min": 0.0, "max": 2.0, "required": false}
+  },
+  "preconditions": {
+    "map_available": true,
+    "goal_reachable": true
+  },
+  "postconditions": {
+    "arrived": true,
+    "position_error_m": true
+  },
+  "required_sensors": ["lidar", "odometry"],
+  "required_actuators": ["drive_base"],
+  "risk_profile": {
+    "default_risk_level": "low",
+    "escalate_if": {
+      "human_nearby": true,
+      "environment": "outdoor"
+    }
+  },
+  "timeout_seconds": 60,
+  "recovery_actions": ["stop_in_place", "request_human_confirmation", "fallback_to_v1_straight_line"],
+  "tags": ["navigation", "mobility", "costmap", "a_star"]
+}

@@ -1,0 +1,29 @@
+# TurtleBot 3 — mobile only (no arm)
+# Waffle Pi variant with Raspberry Pi 4 and RPLiDAR A1M8
+# No manipulation: grasp/release operations are no-ops
+
+robot_type: turtlebot3
+max_speed_fraction: 0.4   # TB3 is lightweight; slightly higher fraction is safe
+nav2_timeout: 90.0
+grasp_timeout: 0.0        # No arm — unused
+joint_velocity_limit: 0.0 # No arm joints
+gripper_force_limit: 0.0  # No gripper
+enable_estop: true
+
+ros2:
+  nav2_action: /navigate_to_pose
+  cmd_vel_topic: /cmd_vel
+  odom_topic: /odom
+  joint_states_topic: /joint_states  # wheel encoder joints only
+  camera_topic: /raspicam_node/image/compressed
+  depth_topic: ""   # No depth sensor on TB3 Waffle Pi (LiDAR only)
+  lidar_topic: /scan
+  estop_topic: /emergency_stop
+
+waypoints:
+  home: [0.0, 0.0, 0.0]
+  charging_station: [2.0, 0.0, 0.0]
+  point_a: [1.5, 1.0, 1.57]
+  point_b: [1.5, -1.0, -1.57]
+  patrol_start: [3.0, 0.0, 0.0]
+  patrol_end: [6.0, 0.0, 3.14]

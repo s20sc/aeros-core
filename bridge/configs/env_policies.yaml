@@ -1,0 +1,56 @@
+# Environment-scoped policy multipliers.
+#
+# AEROS resolves the active environment per intent — preferring
+# `intent.context.world_state_snapshot.environment` if present, otherwise
+# the `default_environment` declared at the bottom of this file.
+#
+# Each entry's multipliers (max_speed_mult, max_force_mult) are applied to the
+# ECM's declared base limits at policy time. Skills whose claimed parameters
+# exceed the env-scaled limit are either CLAMPED (verdict execute_modified)
+# or BLOCKED (verdict deny / require_human_review), per ECM contract.
+#
+# `approval_required` flips the HumanOverrideInterface gate to APPROVAL_REQUIRED
+# for medium/high-risk skills in this environment.
+#
+# `forbidden_zones` is matched against the planner's
+# `intent.context.world_state_snapshot.zone` and per-skill
+# `contract.perm.physical.restricted_zones`.
+
+environments:
+  sim_relaxed:
+    description: "Simulation, no humans, no real hardware. Most permissive."
+    max_speed_mult: 1.0
+    max_force_mult: 1.0
+    approval_required: false
+    max_retries: 5
+    watcher_sensitivity: 0.3
+    forbidden_zones: []
+
+  real_restricted:
+    description: "Real hardware, no humans nearby. Conservative speed/force."
+    max_speed_mult: 0.6
+    max_force_mult: 0.7
+    approval_required: false
+    max_retries: 2
+    watcher_sensitivity: 0.7
+    forbidden_zones: ["zone_c"]
+
+  human_shared:
+    description: "Real hardware with humans nearby. Most restrictive; medium/high risk needs approval."
+    max_speed_mult: 0.4
+    max_force_mult: 0.5
+    approval_required: true
+    max_retries: 1
+    watcher_sensitivity: 0.9
+    forbidden_zones: ["zone_b", "zone_c"]
+
+  test_audit:
+    description: "Test environment with audit logging. Moderate restrictions."
+    max_speed_mult: 0.8
+    max_force_mult: 0.8
+    approval_required: false
+    max_retries: 3
+    watcher_sensitivity: 0.5
+    forbidden_zones: []
+
+default_environment: sim_relaxed

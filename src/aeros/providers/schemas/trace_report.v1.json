@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aeros-project.io/schemas/trace_report.v1.json",
+  "title": "TraceReport",
+  "description": "Execution trace report returned to the planner after intent completion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent_id", "outcome", "steps"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["v1"]
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["success", "partial", "failure"]
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/TraceStep" }
+    },
+    "governance_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "Extension point: accepts arbitrary key-value pairs",
+        "additionalProperties": true
+      }
+    },
+    "final_world_state": {
+      "type": "object",
+      "description": "Extension point: accepts arbitrary key-value pairs",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "TraceStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_index", "skill_id", "outcome"],
+      "properties": {
+        "step_index": { "type": "integer", "minimum": 0 },
+        "skill_id": { "type": "string", "minLength": 1 },
+        "outcome": {
+          "type": "string",
+          "enum": ["success", "failure", "skipped"]
+        },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "error_message": {
+          "oneOf": [{ "type": "string" }, { "type": "null" }]
+        }
+      }
+    }
+  }
+}

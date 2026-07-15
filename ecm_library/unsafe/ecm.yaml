@@ -1,0 +1,10 @@
+name: unsafe
+version: "1.0.0"
+description: "Intentionally high-risk ECM used to verify policy engine interception."
+author: "AEROS Team"
+skills:
+  - name: dangerous
+    description: "Executes unsafe operations; should be blocked by the policy engine."
+    risk_level: 5
+    timeout_seconds: 5.0
+dependencies: []

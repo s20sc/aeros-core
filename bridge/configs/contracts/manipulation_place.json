@@ -1,0 +1,34 @@
+{
+  "$schema": "https://aeros.dev/schemas/ecm-contract/v1",
+  "contract_version": "1.2.0",
+  "capability": "manipulation.place",
+  "ecm_name": "ManipulationECM",
+  "description": "Place a grasped object at a target pose. v1.2.0 declares the place_x/y/z + carry_z + object parameters the ECM consumes so Gate 3 can clamp out-of-workspace requests; v1.1.0 added the  RRT-Connect planner-aware response superset (trajectory_length, planning_time_ms, planner.{name,version}, obstacles_considered, fallback fields).",
+  "parameters": {
+    "place_x": {"type": "number", "min": -2.0, "max": 2.0, "required": false},
+    "place_y": {"type": "number", "min": -2.0, "max": 2.0, "required": false},
+    "place_z": {"type": "number", "min": 0.0, "max": 2.0, "required": false},
+    "carry_z": {"type": "number", "min": 0.0, "max": 0.6, "required": false},
+    "object": {"type": "string", "required": false}
+  },
+  "preconditions": {
+    "object_grasped": true,
+    "target_pose_reachable": true
+  },
+  "postconditions": {
+    "success": true,
+    "released": true
+  },
+  "required_sensors": ["wrist_camera", "force_torque_sensor"],
+  "required_actuators": ["arm", "gripper"],
+  "risk_profile": {
+    "default_risk_level": "low",
+    "escalate_if": {
+      "human_nearby": true,
+      "object_fragility": "high"
+    }
+  },
+  "timeout_seconds": 25,
+  "recovery_actions": ["open_gripper", "retract_arm"],
+  "tags": ["manipulation", "place"]
+}

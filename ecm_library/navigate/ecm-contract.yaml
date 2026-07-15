@@ -1,0 +1,70 @@
+# ECM Contract — navigate v2.0.0
+# Six-dimension behavioral contract for autonomous navigation.
+
+name: navigate
+version: "2.0.0"
+
+functional:
+  skills:
+    - navigate.navigate_to
+    - navigate.check_path
+    - navigate.recover_stuck
+  inputs:
+    target: string
+    tolerance: float
+    waypoints: dict
+  outputs:
+    status: string
+    position_error_m: float
+
+behavioral:
+  preconditions:
+    - "robot base is enabled"
+    - "robot localization is valid"
+    - "context.target is not null"
+    - "robot battery level > 10%"
+  postconditions:
+    - "result.status == success implies position_error_m <= tolerance"
+    - "result.position_error_m >= 0.0"
+    - "robot base remains enabled after navigation"
+  invariants:
+    - "robot safety stop is not active during motion"
+    - "robot battery level > 5% (halt if critically low)"
+
+resources:
+  cpu: low
+  memory_mb: 256
+  sensors:
+    - lidar
+    - odometry
+    - imu
+  actuators:
+    - base
+    - wheels
+  network: false
+
+permissions:
+  allowed_ops:
+    - navigate.navigate_to
+    - navigate.check_path
+    - navigate.recover_stuck
+  denied_ops: []
+  risk_level: low
+  zones: []
+
+recovery:
+  failure_modes:
+    - stuck
+    - path_blocked
+    - timeout
+    - localization_lost
+  recovery_strategies:
+    - invoke_recover_stuck
+    - replan_path
+    - abort_and_stop
+  degradation_modes:
+    - slow_navigation
+
+compatibility:
+  compatible_range: ">=2.0.0"
+  breaking_changes: []

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "AEROS: Agent Execution Runtime Operating System"
+message: "If you use this repository in research, please cite the repository and associated AEROS papers."
+type: software
+
+authors:
+  - family-names: "Qin"
+    given-names: "Xue"
+
+repository-code: "https://github.com/s20sc/aeros-core"
+url: "https://s20sc.github.io/aeros-project"
+
+abstract: >
+  AEROS is a governed runtime for embodied robots. It sits between
+  planners/providers and physical robot execution, providing admission,
+  policy enforcement, contract checking, monitored execution, recovery,
+  audit, and integration interfaces for external planning systems.
+
+keywords:
+  - robotics
+  - embodied-ai
+  - runtime-systems
+  - agent-governance
+  - policy-enforcement
+  - recovery
+  - auditability
+
+license: "AGPL-3.0-or-later"
+version: "0.15.0"
+date-released: "2026-07-14"

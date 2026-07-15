@@ -1,0 +1,80 @@
+# ECM Contract — clean v2.0.0
+# Six-dimension behavioral contract for area cleaning operations.
+
+name: clean
+version: "2.0.0"
+
+functional:
+  skills:
+    - clean.segment_area
+    - clean.plan_coverage
+    - clean.execute_clean
+    - clean.verify_coverage
+  inputs:
+    area_bounds: dict
+    cell_size_m: float
+    target_coverage_pct: float
+  outputs:
+    status: string
+    total_cells: int
+    coverage_pct: float
+    verdict: string
+    missed_cells: list
+
+behavioral:
+  preconditions:
+    - "robot base is enabled"
+    - "robot localization is valid"
+    - "context.area_bounds is not null"
+    - "robot battery level > 20%"
+    - "robot cleaning tool is ready"
+  postconditions:
+    - "result.status == success implies result.coverage_pct >= target_coverage_pct"
+    - "result.grid_cells_total >= 1"
+    - "result.grid_cells_cleaned >= 0"
+  invariants:
+    - "robot base speed <= max cleaning speed"
+    - "robot safety stop is not active"
+    - "robot battery level > 5% (pause if critically low)"
+
+resources:
+  cpu: low
+  memory_mb: 256
+  sensors:
+    - lidar
+    - odometry
+    - floor_sensor
+  actuators:
+    - base
+    - wheels
+    - cleaning_tool
+  network: false
+
+permissions:
+  allowed_ops:
+    - clean.segment_area
+    - clean.plan_coverage
+    - clean.execute_clean
+    - clean.verify_coverage
+  denied_ops: []
+  risk_level: low
+  zones: []
+
+recovery:
+  failure_modes:
+    - stuck_during_clean
+    - obstacle_in_path
+    - low_battery
+    - coverage_insufficient
+    - timeout
+  recovery_strategies:
+    - skip_cell_continue_next
+    - mark_skipped_continue
+    - stop_return_to_dock
+    - re_run_missed_cells
+  degradation_modes:
+    - partial_coverage
+
+compatibility:
+  compatible_range: ">=2.0.0"
+  breaking_changes: []

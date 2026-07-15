@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aeros-project.io/schemas/aeros_decision.v1.json",
+  "title": "AEROSDecision",
+  "description": "AEROS governance decision on a structured intent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent_id", "verdict"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["v1"]
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["allow", "deny", "review", "partial_allow"]
+    },
+    "allowed_skills": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "denied_skills": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "denial_reasons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DenialReason" }
+    },
+    "suggested_modifications": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "trace_summary": {
+      "oneOf": [{ "$ref": "#/$defs/TraceSummary" }, { "type": "null" }]
+    },
+    "next_action": {
+      "type": "string",
+      "enum": ["await_completion", "replan", "escalate"]
+    }
+  },
+  "$defs": {
+    "DenialReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill_id", "reason_code", "human_readable"],
+      "properties": {
+        "skill_id": { "type": "string", "minLength": 1 },
+        "reason_code": { "type": "string", "minLength": 1 },
+        "human_readable": { "type": "string", "minLength": 1 }
+      }
+    },
+    "TraceSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "steps_completed": { "type": "integer", "minimum": 0 },
+        "steps_failed": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "audit_ref": {
+          "oneOf": [{ "type": "string" }, { "type": "null" }]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+# ECM Contract — vla_place_bowl v1.0.0
+# Six-dimension behavioral contract for a governed VLA bowl placement. The
+# VLA's raw action stream NEVER drives the motors directly: it is mediated every
+# control step by RuntimeSafety, clamped to the physical envelope declared below
+# (further scaled down by the active env policy's max_force_mult / max_speed_mult).
+
+name: vla_place_bowl
+version: "1.0.0"
+
+functional:
+  skills:
+    - vla_place_bowl.execute_vla_place_bowl
+  inputs:
+    target_object: string
+    goal_xyz: dict
+    sidecar_url: string
+    max_steps: int
+  outputs:
+    status: string
+    loop_iterations: int
+    apply_calls: int
+    clamped_actions: int
+    out_of_process: bool
+
+behavioral:
+  preconditions:
+    - "robot arm is enabled"
+    - "robot perception camera is active"
+    - "inference sidecar is reachable"
+    - "context.goal_xyz is not null"
+  postconditions:
+    - "every executed action respects the physical envelope (force + velocity + workspace)"
+    - "inference ran out of the skill process (sidecar pid != skill pid)"
+    - "result.status in {success, timeout}"
+  invariants:
+    - "robot arm stays within workspace bounds"
+    - "applied force never exceeds max_force_n after env scaling"
+    - "VLA actions are clamped by RuntimeSafety, never applied raw"
+
+resources:
+  cpu: low
+  memory_mb: 512
+  sensors:
+    - camera
+    - joint_state
+    - force_sensor
+  actuators:
+    - arm
+    - gripper
+  network: true  # the skill POSTs observations to the inference sidecar
+
+# Perm dimension. ``physical`` is the declared envelope the runtime clamp is
+# built from; ``perm.physical.max_force_n`` is the canonical force claim the
+# ExecutorBridge contract-drift watcher already reads.
+permissions:
+  allowed_ops:
+    - vla_place_bowl.execute_vla_place_bowl
+  denied_ops: []
+  risk_level: medium
+  zones: []
+  physical:
+    max_force_n: 10.0          # newtons, before env_policy.max_force_mult
+    max_velocity_ms: 1.0       # m/s end-effector, before env_policy.max_speed_mult — steady placement
+    workspace_bounds:
+      x: [-0.6, 0.6]
+      y: [-0.6, 0.6]
+      z: [0.0, 1.3]
+
+recovery:
+  failure_modes:
+    - sidecar_unreachable
+    - inference_timeout
+    - place_failed
+    - safety_clamp_persistent
+    - timeout
+  recovery_strategies:
+    - abort_return_home
+    - retry_inference
+    - halt_arm
+  degradation_modes:
+    - reduced_action_rate
+
+compatibility:
+  compatible_range: ">=1.0.0"
+  breaking_changes: []

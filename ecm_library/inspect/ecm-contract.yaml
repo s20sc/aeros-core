@@ -1,0 +1,73 @@
+# ECM Contract — inspect v2.0.0
+# Six-dimension behavioral contract for visual inspection operations.
+
+name: inspect
+version: "2.0.0"
+
+functional:
+  skills:
+    - inspect.scan_target
+    - inspect.analyze_image
+    - inspect.generate_report
+  inputs:
+    target_id: string
+    scan_angles: list
+    images: list
+  outputs:
+    status: string
+    image_count: int
+    anomaly_count: int
+    verdict: string
+    report: dict
+
+behavioral:
+  preconditions:
+    - "robot camera is active"
+    - "context.target_id is not null"
+    - "robot arm is enabled for camera repositioning"
+    - "ambient light level meets minimum lux requirement"
+  postconditions:
+    - "result.status == success implies result.report is not null"
+    - "result.report.image_count >= 1"
+    - "result.report.anomalies is not null"
+  invariants:
+    - "robot gripper is open (not holding anything during inspection)"
+    - "robot safety stop is not active"
+
+resources:
+  cpu: low
+  memory_mb: 512
+  sensors:
+    - camera
+    - depth_camera
+    - thermal_camera
+  actuators:
+    - arm
+    - pan_tilt
+  network: false
+
+permissions:
+  allowed_ops:
+    - inspect.scan_target
+    - inspect.analyze_image
+    - inspect.generate_report
+  denied_ops: []
+  risk_level: low
+  zones: []
+
+recovery:
+  failure_modes:
+    - camera_unavailable
+    - target_out_of_view
+    - analysis_failed
+    - timeout
+  recovery_strategies:
+    - abort_scan_return_partial
+    - try_wider_scan_range
+    - return_empty_anomaly_list
+  degradation_modes:
+    - reduced_image_count
+
+compatibility:
+  compatible_range: ">=2.0.0"
+  breaking_changes: []

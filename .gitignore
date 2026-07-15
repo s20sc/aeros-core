@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing / Coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# mypy
+.mypy_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# MkDocs
+site/
+
+# Nox
+.nox/
+
+
+# Per-machine ECM signing artifacts.
+# README.md in trusted_keys/ stays tracked; only the per-key .pub files
+# are local-only.
+bridge/configs/trusted_keys/*.pub
+

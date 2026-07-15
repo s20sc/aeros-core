@@ -1,0 +1,30 @@
+allowed_actuators:
+  - base
+  - wheels
+  - cleaning_tool
+allowed_sensors:
+  - lidar
+  - odometry
+  - floor_sensor
+risk_level_max: low
+network_required: false
+
+allowed_skills:
+  - clean.segment_area
+  - clean.plan_coverage
+  - clean.execute_clean
+  - clean.verify_coverage
+
+skill_permissions:
+  clean.segment_area:
+    actuators: []
+    risk_level: low
+  clean.plan_coverage:
+    actuators: []
+    risk_level: low
+  clean.execute_clean:
+    actuators: [base, wheels, cleaning_tool]
+    risk_level: low
+  clean.verify_coverage:
+    actuators: []
+    risk_level: low

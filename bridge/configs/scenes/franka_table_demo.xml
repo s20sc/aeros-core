@@ -1,0 +1,104 @@
+<mujoco model="franka_table_demo">
+  <!-- Stage-1 investor-demo scene: Franka Panda at a worktable laid with a
+       bottle, cup, plate and bowl. Built as a standalone scene (separate
+       from franka_workshop.xml) so the demo render harness has a clean,
+       visually legible tabletop to film.
+
+       @@PANDA_XML@@ is replaced at load time with the absolute path to
+       panda.xml from the robot_descriptions cache. The substitution lives
+       in src/aeros/sim/render.py (load_demo_scene), mirroring the workshop
+       scene's loader so MuJoCo's relative meshdir="assets" resolves against
+       the cache layout.
+
+       The four tabletop objects are mocap bodies (mocap="true"), exactly
+       like the workshop cup: they carry no joint, so the panda's 9-DOF
+       "home" keyframe stays valid (a freejoint would change nq and break
+       the keyframe), and Python can snap them onto the gripper for a
+       pick-and-place by writing data.mocap_pos. contype/conaffinity=0 keeps
+       them out of the physics integrator so they sit exactly where placed.
+
+       Shapes follow the task's "recognisable shape + colour" rule where a
+       3D mesh is unavailable: bottle = tall thin cylinder, cup = short
+       cylinder, plate = flat disc, bowl = flattened ellipsoid (a true
+       hemisphere is not a MuJoCo primitive; the squashed ellipsoid reads
+       as a bowl/dome at demo resolution). -->
+  <include file="@@PANDA_XML@@"/>
+
+  <statistic center="0.45 0 0.35" extent="1.3"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="140" elevation="-22"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.32 0.5 0.72" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="table_wood" rgba="0.55 0.35 0.20 1" specular="0.2" shininess="0.1"/>
+    <material name="pedestal" rgba="0.25 0.25 0.27 1" specular="0.1" shininess="0.05"/>
+    <material name="bottle_glass" rgba="0.15 0.55 0.35 0.95" specular="0.6" shininess="0.5"/>
+    <material name="cup_red" rgba="0.85 0.15 0.15 1" specular="0.3" shininess="0.2"/>
+    <material name="plate_white" rgba="0.92 0.92 0.95 1" specular="0.4" shininess="0.3"/>
+    <material name="bowl_blue" rgba="0.2 0.4 0.8 1" specular="0.4" shininess="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2.2" dir="0 0 -1" directional="true"/>
+    <light pos="0.6 0.6 1.6" dir="-0.3 -0.3 -1" diffuse="0.4 0.4 0.4"/>
+
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- Panda mount pedestal so the robot doesn't look like it floats. -->
+    <body name="panda_pedestal" pos="-0.04 0 0.025">
+      <geom name="pedestal_block" type="box" size="0.09 0.09 0.025" material="pedestal"/>
+    </body>
+
+    <!-- Worktable in front of the panda. Top surface at z=0.23
+         (body z=0.11 + top geom pos z=0.10 + half-height 0.02). The four
+         objects below rest on this surface. -->
+    <body name="worktable" pos="0.55 0 0.11">
+      <geom name="table_top" type="box" size="0.42 0.42 0.02" pos="0 0 0.10" material="table_wood"/>
+      <geom name="leg_fr" type="cylinder" size="0.025 0.06" pos="0.38 0.38 0.05" material="table_wood"/>
+      <geom name="leg_fl" type="cylinder" size="0.025 0.06" pos="0.38 -0.38 0.05" material="table_wood"/>
+      <geom name="leg_br" type="cylinder" size="0.025 0.06" pos="-0.38 0.38 0.05" material="table_wood"/>
+      <geom name="leg_bl" type="cylinder" size="0.025 0.06" pos="-0.38 -0.38 0.05" material="table_wood"/>
+    </body>
+
+    <!-- Bottle: tall thin cylinder (r=3.2cm, half-height 10cm → 20cm tall).
+         Resting z = table top 0.23 + half-height 0.10 = 0.33. -->
+    <body name="bottle" mocap="true" pos="0.48 0.20 0.33">
+      <geom name="bottle_body" type="cylinder" size="0.032 0.10" material="bottle_glass"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cup: short cylinder (r=3.5cm, half-height 4cm → 8cm tall).
+         Resting z = 0.23 + 0.04 = 0.27. -->
+    <body name="cup" mocap="true" pos="0.50 0.06 0.27">
+      <geom name="cup_body" type="cylinder" size="0.035 0.04" material="cup_red"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Plate: flat disc (r=9cm, half-height 0.6cm).
+         Resting z = 0.23 + 0.006 = 0.236. -->
+    <body name="plate" mocap="true" pos="0.56 -0.09 0.236">
+      <geom name="plate_body" type="cylinder" size="0.09 0.006" material="plate_white"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Bowl: flattened ellipsoid approximating a hemisphere
+         (semi-axes 6cm x 6cm x 3.5cm). Resting z = 0.23 + 0.035 = 0.265. -->
+    <body name="bowl" mocap="true" pos="0.56 -0.24 0.265">
+      <geom name="bowl_body" type="ellipsoid" size="0.06 0.06 0.035" material="bowl_blue"
+            contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Cinematic demo camera: front-left, slightly elevated, locked on the
+         worktable centre. The render harness addresses it by name. A 50°
+         vertical FOV frames the whole tabletop + arm at 640x480. -->
+    <camera name="demo_cam" pos="1.15 -1.05 1.15" mode="targetbody" target="worktable" fovy="58"/>
+  </worldbody>
+</mujoco>

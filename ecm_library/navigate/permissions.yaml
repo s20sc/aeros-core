@@ -1,0 +1,26 @@
+allowed_actuators:
+  - base
+  - wheels
+allowed_sensors:
+  - lidar
+  - odometry
+  - imu
+  - camera
+risk_level_max: low
+network_required: false
+
+allowed_skills:
+  - navigate.navigate_to
+  - navigate.check_path
+  - navigate.recover_stuck
+
+skill_permissions:
+  navigate.navigate_to:
+    actuators: [base, wheels]
+    risk_level: low
+  navigate.check_path:
+    actuators: []
+    risk_level: low
+  navigate.recover_stuck:
+    actuators: [base, wheels]
+    risk_level: low

@@ -1,0 +1,89 @@
+<mujoco model="franka_workshop">
+  <!-- @@PANDA_XML@@ is replaced at load time with the absolute path to
+       panda.xml from the robot_descriptions cache. The substitution lives
+       in src/aeros/sim/franka_robot.py. -->
+  <include file="@@PANDA_XML@@"/>
+
+  <statistic center="0.4 0 0.35" extent="1.2"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-25"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+             markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="table_wood" rgba="0.55 0.35 0.20 1" specular="0.2" shininess="0.1"/>
+    <material name="cup_red" rgba="0.85 0.15 0.15 1" specular="0.3" shininess="0.2"/>
+    <material name="tray_metal" rgba="0.55 0.55 0.6 1" specular="0.7" shininess="0.6"/>
+    <material name="pedestal" rgba="0.25 0.25 0.27 1" specular="0.1" shininess="0.05"/>
+    <material name="fixture_metal" rgba="0.45 0.45 0.50 1" specular="0.6" shininess="0.4"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 2" dir="0 0 -1" directional="true"/>
+    <light pos="0.5 0.5 1.5" dir="-0.3 -0.3 -1" diffuse="0.4 0.4 0.4"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- Panda mount pedestal: a small dark base under the robot so it doesn't
+         look like it's floating mid-air. Sits behind the link0 origin. -->
+    <body name="panda_pedestal" pos="-0.04 0 0.025">
+      <geom name="pedestal_block" type="box" size="0.09 0.09 0.025" material="pedestal"/>
+    </body>
+
+    <!-- Worktable in front of the panda. Top surface at z=0.22.
+         Sized so the cup at (0.5, 0.10) and tray at (0.5, -0.18) both sit
+         comfortably on it with margin. -->
+    <body name="worktable" pos="0.55 0 0.11">
+      <geom name="table_top" type="box" size="0.4 0.4 0.02" pos="0 0 0.10" material="table_wood"/>
+      <geom name="leg_fr" type="cylinder" size="0.025 0.06" pos="0.36 0.36 0.05" material="table_wood"/>
+      <geom name="leg_fl" type="cylinder" size="0.025 0.06" pos="0.36 -0.36 0.05" material="table_wood"/>
+      <geom name="leg_br" type="cylinder" size="0.025 0.06" pos="-0.36 0.36 0.05" material="table_wood"/>
+      <geom name="leg_bl" type="cylinder" size="0.025 0.06" pos="-0.36 -0.36 0.05" material="table_wood"/>
+    </body>
+
+    <!-- Red cup on the worktable. mocap="true" keeps the cup out of the
+         MuJoCo physics integrator entirely — Python writes its pose via
+         data.mocap_pos every settle step. During grasp the manipulator
+         tracks the EE; on release the cup stays wherever the carry
+         trajectory left it. No freejoint, no mass, no gravity drift. -->
+    <body name="red_cup" mocap="true" pos="0.5 0.1 0.275">
+      <geom name="cup_body" type="cylinder" size="0.035 0.05" material="cup_red" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Drop-off tray to the left of the cup, also on the worktable. -->
+    <body name="dropoff_tray" pos="0.5 -0.18 0.235">
+      <geom name="tray_floor" type="box" size="0.06 0.045 0.005" material="tray_metal" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- Workspace fixture (tool pillar) sitting on the worktable
+         between the cup pickup pose (y=0.10) and the drop-off tray
+         (y=-0.18), in the lateral corridor of v1's hardcoded carry
+         trajectory. The pillar's top is at z=0.35: v1's hardcoded
+         carry_z=0.45 plus its hanging gripper geometry passes about
+         6 cm clear, so v1 still completes — but the pillar IS on
+         the carry corridor in (x, y), so  ECM v2 (RRT-Connect)
+         sees this geom in its workspace collision check and reflects
+         it in `obstacles_considered`. The contrast between v1's
+         fixed 4-waypoint script (which has no notion of the pillar)
+         and v2's planner-output trajectory (which has) is what
+         STEP 2 of the investor demo narrates. -->
+    <body name="workspace_pillar" pos="0.5 -0.04 0.29">
+      <geom name="pillar_block" type="box" size="0.04 0.03 0.06" material="fixture_metal"/>
+    </body>
+
+    <!-- Perception observer camera (ECM v2). Front-left of the panda,
+         slightly elevated, pointed at the worktable centre so the cup
+         and tray are well inside the 45° vertical frustum at 640x480.
+         mode="targetbody" + target="worktable" keeps the camera locked
+         on the table even if the worktable is later repositioned in
+         the scene. SimulatedFrankaRobot.render_rgbd() addresses this
+         camera by name via mujoco.Renderer. -->
+    <camera name="perception_observer" pos="0.5 -0.7 0.8" mode="targetbody" target="worktable" fovy="45"/>
+  </worldbody>
+</mujoco>

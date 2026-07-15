@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<!--
+  Blue bowl (flat cylinder proxy) for AEROS kitchen tabletop tasks.
+
+  Physical properties:
+    mass    : 0.15 kg
+    radius  : 0.07 m
+    height  : 0.06 m
+
+  Inertia (solid cylinder):
+    Ixx = Iyy = m/12 * (3r² + h²) = 0.15/12 * (3*0.0049 + 0.0036) = 0.000318 kg·m²
+    Izz = m/2  * r²               = 0.15/2  * 0.0049             = 0.000368 kg·m²
+
+  Pose: spawn with centre at desired (x, y, z) where z = tabletop_z + height/2 = 0.75 + 0.03 = 0.78.
+-->
+<sdf version="1.11">
+  <model name="bowl">
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="bowl_link">
+      <inertial>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.000318</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.000318</iyy><iyz>0</iyz>
+          <izz>0.000368</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="bowl_col">
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.5</mu>
+              <mu2>0.5</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>1e5</kp>
+              <kd>1.0</kd>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+
+      <visual name="bowl_vis">
+        <geometry>
+          <cylinder>
+            <radius>0.07</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <!-- Bright blue -->
+          <ambient>0.1 0.2 0.8 1</ambient>
+          <diffuse>0.15 0.25 0.9 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+          <emissive>0 0 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+  </model>
+</sdf>

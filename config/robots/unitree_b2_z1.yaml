@@ -1,0 +1,27 @@
+# Unitree B2 quadruped + Z1 arm
+# B2: high-torque legged base capable of outdoor/indoor traversal
+# Z1: 6-DOF arm with 5 kg payload
+
+robot_type: unitree_b2_z1
+max_speed_fraction: 0.3
+nav2_timeout: 120.0
+grasp_timeout: 30.0
+joint_velocity_limit: 0.5   # rad/s — conservative for lab safety
+gripper_force_limit: 15.0   # N
+enable_estop: true
+
+ros2:
+  nav2_action: /navigate_to_pose
+  cmd_vel_topic: /cmd_vel
+  odom_topic: /odom
+  joint_states_topic: /joint_states
+  camera_topic: /camera/color/image_raw
+  depth_topic: /camera/depth/image_rect_raw
+  lidar_topic: /scan
+  estop_topic: /emergency_stop
+
+waypoints:
+  home: [0.0, 0.0, 0.0]
+  charging_station: [5.0, 0.0, 0.0]
+  warehouse_a: [3.0, 2.0, 1.57]
+  warehouse_b: [3.0, -2.0, -1.57]

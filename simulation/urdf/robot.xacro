@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="aeros_robot">
+
+  <!-- ================================================================
+       AEROS differential-drive robot model for Gazebo / ROS2.
+
+       Usage:
+         xacro robot.xacro > robot.urdf
+         ros2 launch simulation robot.launch.py
+  ================================================================= -->
+
+  <!-- Joint state broadcaster + robot description publisher -->
+  <gazebo reference="world"> <!-- dummy, no-op ref to silence warning -->
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>$(find simulation)/config/ros2_control.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- ======================= Physical constants ======================= -->
+  <xacro:property name="PI" value="3.1415926535897931"/>
+
+  <!-- Robot body -->
+  <xacro:property name="base_x" value="0.30"/>   <!-- length  (m) -->
+  <xacro:property name="base_y" value="0.25"/>   <!-- width   (m) -->
+  <xacro:property name="base_z" value="0.10"/>   <!-- height  (m) -->
+  <xacro:property name="base_mass" value="10.0"/> <!-- kg -->
+
+  <!-- Wheels -->
+  <xacro:property name="wheel_radius" value="0.05"/>  <!-- m -->
+  <xacro:property name="wheel_width"  value="0.04"/>  <!-- m -->
+  <xacro:property name="wheel_mass"   value="0.5"/>   <!-- kg each -->
+
+  <!-- ======================= Materials ======================= -->
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0.1 0.1 0.1 1.0"/>
+  </material>
+
+  <!-- ======================= Base link ======================= -->
+  <link name="base_footprint">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+  </link>
+
+  <link name="base_link">
+    <pose>0 0 0 0 0 0</pose>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${base_mass}"/>
+      <inertia
+        ixx="${base_mass/12*(base_y*base_y + base_z*base_z)}"
+        ixy="0" ixz="0"
+        iyy="${base_mass/12*(base_x*base_x + base_z*base_z)}"
+        iyz="0"
+        izz="${base_mass/12*(base_x*base_x + base_y*base_y)}"/>
+    </inertial>
+    <collision name="base_collision">
+      <geometry>
+        <box size="${base_x} ${base_y} ${base_z}"/>
+      </geometry>
+    </collision>
+    <visual name="base_visual">
+      <geometry>
+        <box size="${base_x} ${base_y} ${base_z}"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_footprint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ======================= IMU sensor ======================= -->
+  <link name="imu_link">
+    <pose>0 0 0.08 0 0 0</pose>
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="imu_link"/>
+    <origin xyz="0 0 ${base_z/2 + 0.01}" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <plugin filename="libgazebo_ros_imu_sensor.so" name="imu_plugin">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=imu</remapping>
+        </ros>
+        <frame_name>imu_link</frame_name>
+        <update_rate>50</update_rate>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- ======================= Wheels ======================= -->
+  <xacro:macro name="wheel" params="name x_offset">
+    <link name="${name}_wheel">
+      <inertial>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <mass value="${wheel_mass}"/>
+        <inertia
+          ixx="${wheel_mass/12*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"
+          ixy="0" ixz="0"
+          iyy="${wheel_mass/12*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"
+          iyz="0"
+          izz="${wheel_mass/2*wheel_radius*wheel_radius}"/>
+      </inertial>
+      <collision name="${name}_wheel_collision">
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry>
+          <cylinder length="${wheel_width}" radius="${wheel_radius}"/>
+        </geometry>
+        <surface>
+          <friction>
+            <ode><slip1>0.0</slip1><slip2>0.0</slip2></ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="${name}_wheel_visual">
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry>
+          <cylinder length="${wheel_width}" radius="${wheel_radius}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+    </link>
+
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${name}_wheel"/>
+      <origin xyz="${x_offset} 0 ${-base_z/2}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.1"/>
+    </joint>
+
+    <!-- Gazebo transmission for ros2_control -->
+    <transmission name="${name}_wheel_trans">
+      <plugin filename="libgz_transmission_system.so" name="gz_transmission">
+        <type>diff_drive</type>
+        <joint name="${name}_wheel_joint">
+          <mechanical_reduction>1.0</mechanical_reduction>
+        </joint>
+      </plugin>
+    </transmission>
+  </xacro:macro>
+
+  <xacro:wheel name="left"  x_offset="0"/>
+  <xacro:wheel name="right" x_offset="0"/>
+
+  <!-- Front caster (passive) -->
+  <link name="caster_link">
+    <pose>${base_x/2 - 0.04} 0 ${-base_z/2 - 0.02} 0 0 0</pose>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
+    </inertial>
+    <collision name="caster_collision">
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <surface>
+        <friction>
+          <ode><slip1>0.0</slip1><slip2>0.0</slip2></ode>
+        </friction>
+      </surface>
+    </collision>
+    <visual name="caster_visual">
+      <geometry>
+        <sphere radius="0.02"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="caster_link"/>
+    <origin xyz="${base_x/2 - 0.04} 0 ${-base_z/2 - 0.02}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ======================= ROS2 control plugin ======================= -->
+  <gazebo reference="base_link">
+    <plugin filename="libgz_ros2_control_system.so" name="gz_ros2_control">
+      <parameters>$(find simulation)/config/ros2_control.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- Differential drive kinematics plugin -->
+  <gazebo reference="base_link">
+    <plugin filename="libgazebo_ros_diff_drive.so" name="diff_drive">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>cmd_vel:=cmd_vel</remapping>
+        <remapping>odom:=odom</remapping>
+      </ros>
+      <update_rate>50</update_rate>
+
+      <!-- Wheels -->
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+
+      <!-- Kinematics -->
+      <wheel_separation>${base_y}</wheel_separation>
+      <wheel_diameter>${wheel_radius * 2}</wheel_diameter>
+
+      <!-- Limits -->
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_linear_velocity>1.0</max_linear_velocity>
+
+      <!-- Odometry -->
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_wheel_tf>true</publish_wheel_tf>
+      <publish_tf>true</publish_tf>
+    </plugin>
+  </gazebo>
+
+  <!-- ======================= Ground truth pose publisher ======================= -->
+  <gazebo reference="base_link">
+    <plugin filename="libgazebo_ros_publisher.so" name="base_pose_ground_truth">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>~/out:=ground_truth/pose</remapping>
+      </ros>
+      <update_rate>20</update_rate>
+      <topicName>ground_truth/pose</topicName>
+      <frameName>world</frameName>
+    </plugin>
+  </gazebo>
+
+</robot>

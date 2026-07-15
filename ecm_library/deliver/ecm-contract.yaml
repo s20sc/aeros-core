@@ -1,0 +1,83 @@
+# ECM Contract — deliver v2.0.0
+# Six-dimension behavioral contract for object delivery operations.
+
+name: deliver
+version: "2.0.0"
+
+functional:
+  skills:
+    - deliver.pickup
+    - deliver.transport
+    - deliver.dropoff
+  inputs:
+    source_location: dict
+    destination_location: dict
+    target_object: string
+  outputs:
+    status: string
+    picked: bool
+    delivered: bool
+    delivery_timestamp: string
+    position_error_m: float
+
+behavioral:
+  preconditions:
+    - "robot base is enabled"
+    - "robot arm is enabled"
+    - "robot gripper is enabled and open"
+    - "robot camera is active"
+    - "robot localization is valid"
+    - "context.source_location is not null"
+    - "context.destination_location is not null"
+    - "context.target_object is not null"
+  postconditions:
+    - "result.status == success implies result.delivered == true"
+    - "result.status == success implies gripper is open"
+    - "result.status == success implies robot is near destination"
+  invariants:
+    - "base speed <= transport speed limit when carrying object"
+    - "robot safety stop is not active"
+    - "robot battery level > 10%"
+
+resources:
+  cpu: low
+  memory_mb: 512
+  sensors:
+    - lidar
+    - odometry
+    - camera
+    - force_sensor
+  actuators:
+    - base
+    - wheels
+    - arm
+    - gripper
+  network: false
+
+permissions:
+  allowed_ops:
+    - deliver.pickup
+    - deliver.transport
+    - deliver.dropoff
+  denied_ops: []
+  risk_level: medium
+  zones: []
+
+recovery:
+  failure_modes:
+    - pickup_failed
+    - object_dropped_in_transit
+    - destination_unreachable
+    - dropoff_failed
+    - timeout
+  recovery_strategies:
+    - abort_delivery_return_idle
+    - stop_base_invoke_recover_drop
+    - wait_and_retry_then_abort
+    - stop_release_return_home
+  degradation_modes:
+    - reduced_transport_speed
+
+compatibility:
+  compatible_range: ">=2.0.0"
+  breaking_changes: []

@@ -1,0 +1,18 @@
+allowed_actuators:
+  - arm
+  - gripper
+allowed_sensors:
+  - camera
+  - joint_state
+  - force_sensor
+risk_level_max: medium
+network_required: true  # observations are POSTed to the out-of-process inference sidecar
+
+allowed_skills:
+  - vla_place_plate.execute_vla_place_plate
+
+skill_permissions:
+  vla_place_plate.execute_vla_place_plate:
+    actuators: [arm, gripper]
+    sensors: [camera, joint_state, force_sensor]
+    risk_level: medium

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://aeros.dev/schemas/ecm-contract/v1",
+  "contract_version": "1.0.0",
+  "capability": "manipulation.grasp",
+  "ecm_name": "ManipulationECM",
+  "description": "Pick an object from a source pose and place it at a target pose.",
+  "preconditions": {
+    "object_detected": true,
+    "gripper_clear": true,
+    "target_pose_reachable": true,
+    "payload_kg_max": 5.0
+  },
+  "postconditions": {
+    "object_at_target": true,
+    "gripper_clear": true
+  },
+  "required_sensors": ["wrist_camera", "force_torque_sensor"],
+  "required_actuators": ["arm", "gripper"],
+  "risk_profile": {
+    "default_risk_level": "medium",
+    "escalate_if": {
+      "human_nearby": true,
+      "object_fragility": "high",
+      "payload_kg_gt": 3.0
+    }
+  },
+  "timeout_seconds": 30,
+  "recovery_actions": ["open_gripper", "retract_arm"],
+  "tags": ["manipulation", "pick-and-place"]
+}

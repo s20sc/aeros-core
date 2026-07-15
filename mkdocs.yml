@@ -1,0 +1,65 @@
+site_name: AEROS Documentation
+site_description: Agent Execution Runtime Operating System for Embodied Robots
+site_url: https://s20sc.github.io/aeros-project
+repo_url: https://github.com/s20sc/aeros-core
+
+theme:
+  name: material
+  palette:
+    scheme: default
+    primary: blue
+    accent: light blue
+  features:
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+
+nav:
+  - Home: index.md
+  - Quickstart: QUICKSTART.md
+  - Architecture: ARCHITECTURE.md
+  - ECM Guide: ECM_GUIDE.md
+  - Providers:
+    - Overview: providers/overview.md
+    - End-to-End Example: providers/end-to-end-example.md
+    - Decision Semantics: providers/decision-semantics.md
+    - Schema Reference: providers/schema-reference.md
+    - Built-in Adapters: providers/adapters.md
+    - Versioning: providers/versioning-and-compatibility.md
+  - Governance:
+    - Overview: governance/index.md
+    - Policy Semantics: governance/policy-semantics.md
+    - Contract Checking: governance/contract-checking.md
+    - Trace and Audit: governance/trace-and-audit.md
+    - Policy Engine API: governance/policy.md
+    - Contracts API: governance/contracts.md
+    - Watcher API: governance/watcher.md
+    - Recovery API: governance/recovery.md
+    - Audit API: governance/audit.md
+  - Evolution:
+    - Overview: evolution/index.md
+    - Version Registry: evolution/registry.md
+    - Gated Pipeline: evolution/pipeline.md
+    - Shadow Mode: evolution/shadow.md
+    - Rollback: evolution/rollback.md
+  - Fleet:
+    - Overview: fleet/index.md
+    - Registry: fleet/registry.md
+    - Trust: fleet/trust.md
+    - Delegation: fleet/delegation.md
+    - Recovery: fleet/recovery.md
+    - Supervision: fleet/supervision.md
+  - Marketplace:
+    - Overview: marketplace/index.md
+    - Registry: marketplace/registry.md
+    - Gateway: marketplace/gateway.md
+  - Roadmap & Design:
+    - Hardware Integration: HARDWARE.md
+  - Reference:
+    - Contributing: contributing.md
+
+markdown_extensions:
+  - admonition
+  - codehilite
+  - toc:
+      permalink: true

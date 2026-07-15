@@ -1,0 +1,10 @@
+name: vla_pour_water
+version: "1.0.0"
+description: "Vision-Language-Action pour as a governed, bounded skill. Inference runs in an out-of-process sidecar (stub or SmolVLA); every action the policy emits is clamped by RuntimeSafety to the contract physical envelope (conservative force/velocity for a controlled tilt-and-pour) before it reaches the motors."
+author: "AEROS Team"
+skills:
+  - name: vla_pour_water.execute_vla_pour_water
+    description: "Closed-loop governed VLA pour: observe -> sidecar inference -> action chunk -> clamped apply -> repeat until done/timeout"
+    risk_level: medium
+    timeout_seconds: 60
+dependencies: []

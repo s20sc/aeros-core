@@ -1,0 +1,23 @@
+name: clean
+version: "2.0.0"
+description: "Area cleaning with grid segmentation, boustrophedon coverage path planning, and coverage verification."
+author: "AEROS Team"
+skills:
+  - name: clean.segment_area
+    description: "Divide cleaning area into grid cells"
+    risk_level: low
+    timeout_seconds: 5
+  - name: clean.plan_coverage
+    description: "Generate boustrophedon (lawnmower) coverage path over grid"
+    risk_level: low
+    timeout_seconds: 5
+  - name: clean.execute_clean
+    description: "Execute cleaning motion along planned coverage path"
+    risk_level: low
+    timeout_seconds: 300
+  - name: clean.verify_coverage
+    description: "Check coverage completeness and identify missed cells"
+    risk_level: low
+    timeout_seconds: 15
+dependencies:
+  - navigate

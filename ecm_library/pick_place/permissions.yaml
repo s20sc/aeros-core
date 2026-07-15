@@ -1,0 +1,33 @@
+allowed_actuators:
+  - arm
+  - gripper
+allowed_sensors:
+  - camera
+  - force_sensor
+  - depth_camera
+risk_level_max: medium
+network_required: false
+
+allowed_skills:
+  - pick_place.detect_object
+  - pick_place.plan_grasp
+  - pick_place.execute_grasp
+  - pick_place.execute_place
+  - pick_place.recover_drop
+
+skill_permissions:
+  pick_place.detect_object:
+    actuators: []
+    risk_level: low
+  pick_place.plan_grasp:
+    actuators: []
+    risk_level: low
+  pick_place.execute_grasp:
+    actuators: [arm, gripper]
+    risk_level: medium
+  pick_place.execute_place:
+    actuators: [arm, gripper]
+    risk_level: medium
+  pick_place.recover_drop:
+    actuators: [arm, gripper]
+    risk_level: low

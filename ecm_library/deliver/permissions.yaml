@@ -1,0 +1,28 @@
+allowed_actuators:
+  - base
+  - wheels
+  - arm
+  - gripper
+allowed_sensors:
+  - lidar
+  - odometry
+  - camera
+  - force_sensor
+risk_level_max: medium
+network_required: false
+
+allowed_skills:
+  - deliver.pickup
+  - deliver.transport
+  - deliver.dropoff
+
+skill_permissions:
+  deliver.pickup:
+    actuators: [base, wheels, arm, gripper]
+    risk_level: medium
+  deliver.transport:
+    actuators: [base, wheels]
+    risk_level: medium
+  deliver.dropoff:
+    actuators: [arm, gripper]
+    risk_level: medium

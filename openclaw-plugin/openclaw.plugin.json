@@ -1,0 +1,37 @@
+{
+  "id": "aeros",
+  "name": "AEROS",
+  "enabledByDefault": true,
+  "activation": { "onStartup": true },
+  "description": "Submit structured robot-action intents to the AEROS governance runtime. Each request goes through admission, policy, contract, and execution gates; the response carries the full audit trace.",
+  "contracts": {
+    "tools": ["aeros_request", "aeros_quick_command"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "bridgeUrl": {
+        "type": "string",
+        "description": "Base URL of the AEROS FastAPI bridge.",
+        "default": "http://localhost:8000"
+      },
+      "timeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000,
+        "description": "HTTP timeout in milliseconds for bridge calls.",
+        "default": 30000
+      }
+    }
+  },
+  "uiHints": {
+    "bridgeUrl": {
+      "label": "AEROS bridge URL",
+      "help": "FastAPI base URL where the AEROS bridge is reachable (default http://localhost:8000)."
+    },
+    "timeoutMs": {
+      "label": "Request timeout (ms)"
+    }
+  }
+}

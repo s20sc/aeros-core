@@ -1,0 +1,135 @@
+{
+  "task": "make_dumplings",
+  "started_at": "2026-03-24T16:46:51",
+  "steps": [
+    {
+      "id": "step_1",
+      "skill": "dumpling.prepare",
+      "status": "running",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:51",
+      "time_ms": 1774342011902.188
+    },
+    {
+      "id": "step_1",
+      "skill": "dumpling.prepare",
+      "status": "success",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:53",
+      "time_ms": 1774342013961.968,
+      "world_state": {
+        "robot_position": "workspace",
+        "gripper_holding": null,
+        "dough_on_workspace": true,
+        "filling_on_workspace": true,
+        "wrapper_aligned": false,
+        "dumpling_wrapped": false,
+        "dumpling_cooked": false,
+        "table_wiped": false,
+        "table_organized": false
+      }
+    },
+    {
+      "id": "step_2",
+      "skill": "dumpling.recover",
+      "status": "running",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:54",
+      "time_ms": 1774342014165.7761
+    },
+    {
+      "id": "step_2",
+      "skill": "dumpling.recover",
+      "status": "success",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:55",
+      "time_ms": 1774342015080.079,
+      "world_state": {
+        "robot_position": "workspace",
+        "gripper_holding": null,
+        "dough_on_workspace": true,
+        "filling_on_workspace": true,
+        "wrapper_aligned": true,
+        "dumpling_wrapped": false,
+        "dumpling_cooked": false,
+        "table_wiped": false,
+        "table_organized": false
+      }
+    },
+    {
+      "id": "step_3",
+      "skill": "dumpling.wrap",
+      "status": "running",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:55",
+      "time_ms": 1774342015286.867
+    },
+    {
+      "id": "step_3",
+      "skill": "dumpling.wrap",
+      "status": "success",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:56",
+      "time_ms": 1774342016303.6611,
+      "world_state": {
+        "robot_position": "fold_position",
+        "gripper_holding": null,
+        "dough_on_workspace": true,
+        "filling_on_workspace": true,
+        "wrapper_aligned": true,
+        "dumpling_wrapped": true,
+        "dumpling_cooked": false,
+        "table_wiped": false,
+        "table_organized": false
+      }
+    },
+    {
+      "id": "step_4",
+      "skill": "dumpling.boil",
+      "status": "running",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:56",
+      "time_ms": 1774342016509.361
+    },
+    {
+      "id": "step_4",
+      "skill": "dumpling.boil",
+      "status": "success",
+      "reason": null,
+      "attempt": 1,
+      "time": "2026-03-24T16:46:57",
+      "time_ms": 1774342017930.458,
+      "world_state": {
+        "robot_position": "pot",
+        "gripper_holding": null,
+        "dough_on_workspace": true,
+        "filling_on_workspace": true,
+        "wrapper_aligned": true,
+        "dumpling_wrapped": true,
+        "dumpling_cooked": true,
+        "table_wiped": false,
+        "table_organized": false
+      }
+    }
+  ],
+  "result": "completed",
+  "world_state": {
+    "robot_position": "pot",
+    "gripper_holding": null,
+    "dough_on_workspace": true,
+    "filling_on_workspace": true,
+    "wrapper_aligned": true,
+    "dumpling_wrapped": true,
+    "dumpling_cooked": true,
+    "table_wiped": false,
+    "table_organized": false
+  },
+  "finished_at": "2026-03-24T16:46:58"
+}

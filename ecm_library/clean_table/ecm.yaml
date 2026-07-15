@@ -1,0 +1,10 @@
+name: clean_table
+version: "1.0.0"
+description: "Scan table surface with depth camera and move all detected items to a bin."
+author: "AEROS Team"
+skills:
+  - name: clean
+    description: "Detect objects on the table and sweep them into a designated bin."
+    risk_level: 2
+    timeout_seconds: 60.0
+dependencies: []
