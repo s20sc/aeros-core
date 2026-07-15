@@ -41,6 +41,7 @@ def _aeros_distribution_installed() -> bool:
         return False
     return True
 
+
 # "agpl" catches "AGPL-3.0", "AGPL-3.0-only", "AGPL-3.0-or-later",
 # "LGPLv3+AGPL" composites, etc. "affero" catches the historical
 # "GNU Affero General Public License" classifier strings used before

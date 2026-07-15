@@ -32,7 +32,7 @@ jobs:
       # mypy needs FastMCP types from `[mcp]` (else its decorators read
       # as untyped) and the same closure the test job exercises so type
       # references resolve identically.
-      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet,perception,planner,mapping]"
       - run: mypy src/aeros/
 
   test:
@@ -56,7 +56,7 @@ jobs:
       # ignored — mujoco + rerun-sdk are heavy installs that bloat CI for
       # marginal coverage gain; CI covers governance + planner + bridge +
       # marketplace.
-      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet,perception,planner,mapping]"
       - run: pytest tests/ bridge/tests/ --ignore=tests/sim -q --cov=src/aeros --cov-report=term --cov-report=xml --cov-fail-under=70
 
   # Dependency license gate ("no AGPL in the import graph"). AEROS is
@@ -89,7 +89,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y portaudio19-dev
       # Install the full production closure so transitive dependencies
       # of the real-robot path are inspected too.
-      - run: pip install -e ".[dev,hardware,planner,bridge,mcp,providers,fleet]"
+      - run: pip install -e ".[dev,hardware,perception,planner,mapping,bridge,mcp,providers,fleet]"
       - name: "pipdeptree | grep -i agpl must be empty"
         run: |
           set -e
@@ -132,7 +132,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e ".[dev,bridge,mcp,providers,fleet]"
+      - run: pip install -e ".[dev,bridge,mcp,providers,fleet,perception,planner,mapping]"
       - run: pytest tests/ bridge/tests/ --ignore=tests/sim --cov=src/aeros --cov-report=xml
       - uses: codecov/codecov-action@v4
         with:
