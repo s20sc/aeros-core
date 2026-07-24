@@ -1,3 +1,19 @@
+<p align="center">
+  <img src="docs/assets/hero.png" alt="AEROS — a runtime governance layer for LLM-driven robots" width="720">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: AGPL-3.0 + Apache-2.0" src="https://img.shields.io/badge/license-AGPL--3.0%20%2B%20Apache--2.0-0066ff"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-00c2a8">
+  <a href="https://aerosbot.com/research"><img alt="Research papers" src="https://img.shields.io/badge/papers-arXiv-0066ff"></a>
+  <a href="https://aerosbot.com"><img alt="Website" src="https://img.shields.io/badge/web-aerosbot.com-00c2a8"></a>
+  <img alt="Tests" src="https://img.shields.io/badge/tests-2483-0066ff">
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
 # AEROS
 
 **A runtime governance layer for LLM-driven robots.** The LLM proposes; AEROS
@@ -25,6 +41,13 @@ the individual.** The two compose.
 ---
 
 ## Architecture at a glance
+
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="AEROS architecture: LLM planners → StructuredIntent → AEROS governed runtime (admission, policy, contract, runtime safety, override; ECM protocol, persistent agent, memory, evolution, fleet, marketplace, audit chain) → perception, navigation, VLA loop → robot backends" width="640">
+</p>
+
+<details>
+<summary>Text version (full detail)</summary>
 
 ```
              LLM planners / agent frameworks (OpenClaw, MCP clients, your own)
@@ -56,6 +79,8 @@ the individual.** The two compose.
                                    ┆  benchmark suite, narrated demos
                                    ┆  [roadmap]
 ```
+
+</details>
 
 ## What's in the box
 

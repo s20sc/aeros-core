@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <defs>
+    <linearGradient id="delta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00c2a8"/>
+      <stop offset="1" stop-color="#0066ff"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0066ff"/>
+      <stop offset="1" stop-color="#00c2a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="#0a1424"/>
+  <!-- Delta mark -->
+  <path d="M 360 128 L 420 232 L 300 232 Z" fill="none" stroke="url(#delta)" stroke-width="9" stroke-linejoin="round"/>
+  <!-- wordmark -->
+  <text x="452" y="212" font-family="'Helvetica Neue',Arial,sans-serif" font-size="104" font-weight="700" letter-spacing="6" fill="#ffffff">AEROS</text>
+  <!-- tagline -->
+  <text x="302" y="286" font-family="'Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="400" letter-spacing="1" fill="#9fb3c8">A runtime governance layer for LLM-driven robots</text>
+  <!-- accent underline -->
+  <rect x="302" y="306" width="220" height="4" rx="2" fill="url(#accent)"/>
+</svg>
