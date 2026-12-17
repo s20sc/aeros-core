@@ -38,6 +38,19 @@ under whose authority, within which behavioural envelope, with what
 auditable history. **OpenShell governs the infrastructure; AEROS governs
 the individual.** The two compose.
 
+**[Try one local agent and a specialist arm](docs/OFFLINE-PICK-PLACE.md)**
+
+The arm accepts the move. A separate measurement puts it 50 mm short of the tray.
+See why the core withholds release. Run from this checkout with Python 3.11+
+on macOS or Linux. The example uses a rule planner and a fake driver.
+
+```sh
+PYTHONPATH=src python3.11 -S -m aeros.offline success
+PYTHONPATH=src python3.11 -S -m aeros.offline release-miss
+```
+
+The second command deliberately exits with code 1. Inspect the last wrist check.
+
 ---
 
 ## Architecture at a glance

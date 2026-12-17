@@ -26,6 +26,17 @@ AEROS 坐在 LLM agent 与实体机器人之间。LLM 提议的每一个动作�
 
 像 NVIDIA OpenShell 这类 sandbox 运行时，隔离的是一个 agent 进程能碰到的东西——文件系统、网络、进程、推理。AEROS 治理的是那一层运行时看不见的东西：正在行动的是哪一个**具身个体**、在谁的授权之下、落在什么样的行为边界里、留下什么可审计的历史。**OpenShell 治理基础设施，AEROS 治理个体。** 两者可以叠加。
 
+**[用一个本地核心和专业插件完成取放](docs/OFFLINE-PICK-PLACE.zh-CN.md)**
+
+手腕还差 5 厘米就要松手，谁能拦住它？在仓库根目录用 Python 3.11 及以上版本运行两个场景。支持 macOS 和 Linux，仅用规则规划和假驱动。
+
+```sh
+PYTHONPATH=src python3.11 -S -m aeros.offline success
+PYTHONPATH=src python3.11 -S -m aeros.offline release-miss
+```
+
+第二条命令会按预期返回 1。读最后一次手腕核对就能看到原因。
+
 ---
 
 ## 架构一览
