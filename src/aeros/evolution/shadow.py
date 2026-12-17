@@ -14,7 +14,7 @@ import asyncio
 import datetime
 import logging
 import uuid
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aeros.evolution.diff import DiffEngine
@@ -48,7 +48,7 @@ class ShadowRunner:
     async def run_once(
         self,
         old_skill_fn: Callable[..., Any],
-        new_skill_fn: Callable[..., Any],
+        new_skill_fn: Callable[..., Awaitable[dict[str, Any]]],
         skill_name: str,
         args: dict[str, Any],
     ) -> ShadowRunResult:
@@ -127,7 +127,7 @@ class ShadowSession:
     async def execute(
         self,
         old_skill_fn: Callable[..., Any],
-        new_skill_fn: Callable[..., Any],
+        new_skill_fn: Callable[..., Awaitable[dict[str, Any]]],
         skill_name: str,
         args_sequence: tuple[dict[str, Any], ...],
     ) -> ShadowSessionResult:
